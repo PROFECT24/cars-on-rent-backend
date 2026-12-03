@@ -29,7 +29,11 @@
           <label for="{{ $field }}">{{ $module === 'packages' && $field === 'price' ? 'Price (₹)' : ucwords(str_replace('_', ' ', $field)) }}</label>
 
           @if($type === 'textarea')
-            <textarea id="{{ $field }}" name="{{ $field }}">{{ old($field, $record->{$field} ?? '') }}</textarea>
+            @php
+              $textareaValue = old($field, $record->{$field} ?? '');
+              $textareaValue = is_array($textareaValue) ? implode("\n", $textareaValue) : $textareaValue;
+            @endphp
+            <textarea id="{{ $field }}" name="{{ $field }}">{{ $textareaValue }}</textarea>
 
           @elseif($type === 'richtext')
             <textarea class="ckeditor-richtext" id="{{ $field }}" name="{{ $field }}">{{ old($field, $record->{$field} ?? '') }}</textarea>
@@ -71,13 +75,44 @@
             @php
               $selectedIds = old($field, $record->exists ? $record->images->pluck('id')->all() : []);
               $selectedIds = array_map('strval', (array) $selectedIds);
+              $selectedMediaItems = $media->whereIn('id', $selectedIds);
             @endphp
-            <select id="{{ $field }}" name="{{ $field }}[]" multiple size="8">
-              @foreach($media as $item)
-                <option value="{{ $item->id }}" @selected(in_array((string) $item->id, $selectedIds, true))>{{ $item->original_name }}</option>
-              @endforeach
-            </select>
-            <small style="display:block;color:#6b8086;margin-top:6px">Select additional package photos (Ctrl/Cmd-click for multiple). The main package image is included automatically.</small>
+            <div class="package-gallery-selected" id="pprev-{{ $field }}">
+              @forelse($selectedMediaItems as $selectedItem)
+                <div class="package-gallery-selected__item">
+                  <img src="{{ $selectedItem->url() }}" alt="{{ $selectedItem->original_name }}">
+                  <span>{{ $selectedItem->original_name }}</span>
+                  <button type="button" onclick="removeMultipleMedia('{{ $field }}', {{ $selectedItem->id }})" aria-label="Remove {{ $selectedItem->original_name }}">×</button>
+                  <input type="hidden" name="{{ $field }}[]" value="{{ $selectedItem->id }}">
+                </div>
+              @empty
+                <span class="package-gallery-selected__empty">No extra photos selected</span>
+              @endforelse
+            </div>
+
+            <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin:10px 0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Browse Images
+            </button>
+
+            <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
+              <div class="package-gallery-grid">
+                @foreach($media as $item)
+                  @php $isSelected = in_array((string) $item->id, $selectedIds, true); @endphp
+                  <button type="button" class="package-gallery-option{{ $isSelected ? ' is-selected' : '' }}"
+                          id="popt-{{ $field }}-{{ $item->id }}"
+                          data-media-id="{{ $item->id }}" data-media-url="{{ $item->url() }}" data-media-name="{{ $item->original_name }}"
+                          aria-pressed="{{ $isSelected ? 'true' : 'false' }}"
+                          aria-label="Toggle {{ $item->original_name }}"
+                          onclick="toggleMultipleMedia('{{ $field }}', {{ $item->id }})">
+                    <img src="{{ $item->url() }}" alt="">
+                    <span class="package-gallery-option__name">{{ $item->original_name }}</span>
+                    <span class="package-gallery-option__check" @if(!$isSelected) hidden @endif>✓</span>
+                  </button>
+                @endforeach
+              </div>
+            </div>
+            <small style="display:block;color:#6b8086;margin-top:6px">Select extra package photos from your media library. The main package image is included automatically.</small>
 
             {{-- Toggle button --}}
             <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin-bottom:10px">
@@ -164,6 +199,18 @@
     <style>
       .ck-editor, .ck-editor__editable { width: 100%; }
       .ck-editor__editable_inline { min-height: 360px; }
+      .package-gallery-selected { display:flex; flex-wrap:wrap; gap:10px; min-height:78px; padding:10px; border:1.5px solid #e2e8f0; border-radius:12px; background:#fafbff; }
+      .package-gallery-selected__item { position:relative; width:100px; overflow:hidden; border:1px solid #e2e8f0; border-radius:9px; background:#fff; }
+      .package-gallery-selected__item img { display:block; width:100%; height:68px; object-fit:cover; }
+      .package-gallery-selected__item span { display:block; padding:4px 20px 4px 6px; overflow:hidden; color:#374151; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+      .package-gallery-selected__item button { position:absolute; top:4px; right:4px; width:22px; height:22px; border:0; border-radius:50%; background:#fff; color:#374151; cursor:pointer; font-size:17px; line-height:1; }
+      .package-gallery-selected__empty { align-self:center; color:#94a3b8; font-size:13px; }
+      .package-gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; }
+      .package-gallery-option { position:relative; overflow:hidden; padding:0; border:2px solid #e2e8f0; border-radius:10px; background:#fff; cursor:pointer; text-align:left; }
+      .package-gallery-option.is-selected { border-color:#6366f1; }
+      .package-gallery-option img { display:block; width:100%; height:80px; object-fit:cover; }
+      .package-gallery-option__name { display:block; overflow:hidden; padding:4px 6px; color:#374151; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+      .package-gallery-option__check { position:absolute; top:5px; right:5px; display:grid; width:20px; height:20px; place-items:center; border-radius:50%; background:#6366f1; color:#fff; font-size:12px; }
     </style>
     <script src="{{ asset('ckeditor5/ckeditor.js') }}?v=44.3.0"></script>
     <script>
@@ -224,6 +271,52 @@
     document.getElementById('pgrid-'+f).style.display='none';
   }
   function clearPick(f){pickMedia(f,'','','','');}
+  function toggleMultipleMedia(f,id){
+    var option=document.getElementById('popt-'+f+'-'+id);
+    if(!option)return;
+    var selected=!option.classList.contains('is-selected');
+    option.classList.toggle('is-selected',selected);
+    option.setAttribute('aria-pressed',String(selected));
+    option.querySelector('.package-gallery-option__check').hidden=!selected;
+    renderMultipleMedia(f);
+  }
+  function removeMultipleMedia(f,id){
+    var option=document.getElementById('popt-'+f+'-'+id);
+    if(option&&option.classList.contains('is-selected'))toggleMultipleMedia(f,id);
+  }
+  function renderMultipleMedia(f){
+    var selected=document.getElementById('pprev-'+f);
+    var options=document.querySelectorAll('#pgrid-'+f+' [data-media-id].is-selected');
+    selected.replaceChildren();
+    if(!options.length){
+      var empty=document.createElement('span');
+      empty.className='package-gallery-selected__empty';
+      empty.textContent='No extra photos selected';
+      selected.appendChild(empty);
+      return;
+    }
+    options.forEach(function(option){
+      var id=option.dataset.mediaId;
+      var item=document.createElement('div');
+      item.className='package-gallery-selected__item';
+      var image=document.createElement('img');
+      image.src=option.dataset.mediaUrl;
+      image.alt=option.dataset.mediaName;
+      var name=document.createElement('span');
+      name.textContent=option.dataset.mediaName;
+      var remove=document.createElement('button');
+      remove.type='button';
+      remove.setAttribute('aria-label','Remove '+option.dataset.mediaName);
+      remove.textContent='×';
+      remove.addEventListener('click',function(){removeMultipleMedia(f,id);});
+      var input=document.createElement('input');
+      input.type='hidden';
+      input.name=f+'[]';
+      input.value=id;
+      item.append(image,name,remove,input);
+      selected.appendChild(item);
+    });
+  }
   </script>
 
 </x-admin-layout>

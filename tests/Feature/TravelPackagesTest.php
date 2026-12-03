@@ -92,4 +92,26 @@ class TravelPackagesTest extends TestCase
         $this->assertSame(['Private vehicle', 'Driver & fuel'], $package->inclusions);
         $this->assertSame([$galleryImage->id], $package->images()->pluck('media.id')->all());
     }
+
+    public function test_package_edit_form_renders_array_inclusions_and_selected_gallery_previews(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $mainImage = Media::create(['path' => 'packages/main.jpg', 'original_name' => 'main.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
+        $galleryImage = Media::create(['path' => 'packages/gallery.jpg', 'original_name' => 'gallery.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
+        $package = TravelPackage::create([
+            'title' => 'Highland Escape',
+            'description' => 'A scenic trip.',
+            'price' => '15000',
+            'image_id' => $mainImage->id,
+            'inclusions' => ['Private vehicle', 'Driver & fuel'],
+        ]);
+        $package->images()->attach($galleryImage->id);
+
+        $this->get("/admin/packages/{$package->id}/edit")
+            ->assertOk()
+            ->assertSee('Private vehicle', false)
+            ->assertSee('Driver &amp; fuel', false)
+            ->assertSee('name="gallery_image_ids[]" value="'.$galleryImage->id.'"', false)
+            ->assertSee('class="package-gallery-option is-selected"', false);
+    }
 }

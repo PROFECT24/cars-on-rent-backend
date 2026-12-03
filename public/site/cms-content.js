@@ -63,7 +63,7 @@
       packageGrid.innerHTML = packages.map(item => {
         const price = String(item.price || '').trim();
         const displayPrice = price.startsWith('₹') ? price : `₹${price}`;
-        return `<article class="vcard package-card reveal is-in">
+        return `<article class="vcard package-card reveal is-in" data-package-id="${esc(item.id)}" tabindex="0" aria-label="View details for ${esc(item.title)}">
           <div class="vcard__media">
             ${item.image ? `<img src="${esc(url(item.image))}" alt="${esc(item.title)}" loading="lazy">` : `<div class="package-card__image-empty" role="img" aria-label="${esc(item.title)} image unavailable"></div>`}
             <span class="package-card__badge">${svg('mountain')}<span>${esc(item.badge || 'TRAVEL PACKAGE')}</span></span>
@@ -231,6 +231,7 @@
       imageIndex = 0;
       const inclusions = Array.isArray(item.inclusions) ? item.inclusions.filter(Boolean) : [];
       const badge = item.badge || 'TRAVEL PACKAGE';
+      const trustMarkup = `<div class="package-modal__trust"><span class="package-modal__trust-icon">${svg('shield')}</span><div><strong>Trusted &amp; Safe Travel</strong><p>Verified stays, local guides and 24/7 support for a worry-free journey.</p></div></div>`;
       const imageMarkup = packageImages.length
         ? `<div class="package-modal__gallery">
              <div class="package-modal__photo">
@@ -240,8 +241,9 @@
                <button class="package-modal__image-nav package-modal__image-nav--next" type="button" aria-label="Next package photo">›</button>
              </div>
              <div class="package-modal__thumbs">${packageImages.map((source, index) => `<button class="package-modal__thumb${index === 0 ? ' is-active' : ''}" type="button" aria-label="Show package photo ${index + 1}" aria-pressed="${index === 0}"><img src="${esc(source)}" alt=""></button>`).join('')}</div>
+             ${trustMarkup}
            </div>`
-        : `<div class="package-modal__gallery package-modal__gallery--empty"><span>${svg('mountain')}</span><strong>${esc(badge)}</strong></div>`;
+        : `<div class="package-modal__gallery package-modal__gallery--empty"><div class="package-modal__empty-state"><span>${svg('mountain')}</span><strong>${esc(badge)}</strong></div>${trustMarkup}</div>`;
 
       content.innerHTML = `${imageMarkup}
         <div class="package-modal__details">
@@ -258,17 +260,25 @@
             <div><span>Starting From</span><strong>${esc(displayPrice)}</strong><small>/ per person</small></div>
             <a class="package-card__cta package-card__cta--primary" href="${phone ? `tel:${esc(phone)}` : '#contact'}">${svg('phone')}Call Now</a>
           </div>
-          <div class="package-modal__trust"><span class="package-modal__trust-icon">${svg('shield')}</span><div><strong>Trusted &amp; Safe Travel</strong><p>Verified stays, local guides and 24/7 support for a worry-free journey.</p></div></div>
         </div>`;
       modal.hidden = false;
       document.body.style.overflow = 'hidden';
       closeButton.focus();
     };
 
-    document.getElementById('packageGrid')?.addEventListener('click', event => {
-      const trigger = event.target.closest('.package-card__details');
-      const item = trigger && packageById.get(trigger.dataset.packageId);
-      if (item) open(item, trigger);
+    const packageGrid = document.getElementById('packageGrid');
+    packageGrid?.addEventListener('click', event => {
+      const card = event.target.closest('.package-card');
+      if (!card || event.target.closest('button:not(.package-card__details), a')) return;
+      const item = packageById.get(card.dataset.packageId);
+      if (item) open(item, card);
+    });
+    packageGrid?.addEventListener('keydown', event => {
+      const card = event.target.closest('.package-card');
+      if (card !== event.target || !['Enter', ' '].includes(event.key)) return;
+      event.preventDefault();
+      const item = packageById.get(card.dataset.packageId);
+      if (item) open(item, card);
     });
     closeButton.addEventListener('click', close);
     modal.addEventListener('click', event => { if (event.target === modal) close(); });
