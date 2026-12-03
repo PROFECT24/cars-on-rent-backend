@@ -145,7 +145,23 @@
     if (testimonialGrid) {
       const items = data.testimonials || [];
       testimonialSection.hidden = items.length === 0;
-      testimonialGrid.innerHTML = items.map(t => `<article class="testimonial reveal is-in"><p class="testimonial__quote">“${esc(t.body)}”</p><div class="testimonial__person">${t.image ? `<img class="testimonial__photo" src="${url(t.image)}" alt="${esc(t.name)}">` : '<span class="testimonial__photo"></span>'}<div><h3 class="testimonial__name">${esc(t.name)}</h3><p class="testimonial__role">${esc(t.designation || '')}</p>${t.rating ? `<span class="testimonial__rating">${'★'.repeat(Math.min(5, Number(t.rating)))}${'☆'.repeat(Math.max(0, 5 - Number(t.rating)))}</span>` : ''}</div></div></article>`).join('');
+      testimonialGrid.innerHTML = items.map(t => {
+        const name = String(t.name || '');
+        const initial = esc(name.trim().charAt(0).toUpperCase() || 'U');
+        const rating = Math.min(5, Math.max(0, Number(t.rating) || 0));
+        return `<article class="testimonial reveal is-in">
+          <span class="testimonial__quote-mark" aria-hidden="true">“</span>
+          <p class="testimonial__quote">${esc(t.body)}</p>
+          <div class="testimonial__person">
+            ${t.image ? `<img class="testimonial__photo" src="${url(t.image)}" alt="${esc(name)}">` : `<span class="testimonial__photo testimonial__photo--initial" aria-hidden="true">${initial}</span>`}
+            <div>
+              <h3 class="testimonial__name">${esc(name)}</h3>
+              ${t.designation ? `<p class="testimonial__role">${esc(t.designation)}</p>` : ''}
+              ${rating ? `<span class="testimonial__rating" aria-label="${rating} out of 5 stars">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span>` : ''}
+            </div>
+          </div>
+        </article>`;
+      }).join('');
       initTestimonialSlider();
     }
     if(s.address) {document.querySelectorAll('.contact__list li:first-child p,.footer__col p:first-of-type').forEach(e=>e.textContent=s.address);}
