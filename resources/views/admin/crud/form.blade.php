@@ -71,6 +71,40 @@
               @endif
             </div>
 
+            <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin-bottom:10px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              {{ $module === 'packages' ? 'Browse Main Image' : 'Browse Images' }}
+            </button>
+
+            <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">
+                <div onclick="pickMedia('{{ $field }}','','','','')"
+                     style="border:2px dashed #c7d2fe;border-radius:10px;height:80px;display:grid;place-items:center;cursor:pointer;font-size:11px;color:#818cf8;transition:background .15s"
+                     onmouseover="this.style.background='#eff0ff'" onmouseout="this.style.background=''">None</div>
+                @foreach($media as $item)
+                  @php
+                    $ext2 = strtolower(pathinfo($item->original_name ?? '', PATHINFO_EXTENSION));
+                    $isImg2 = in_array($ext2, ['jpg','jpeg','png','gif','webp','svg']);
+                  @endphp
+                  <div id="popt-{{ $field }}-{{ $item->id }}"
+                       onclick="pickMedia('{{ $field }}','{{ $item->id }}','{{ $item->url() }}',{{ json_encode($item->original_name) }},{{ json_encode($item->mime_type) }})"
+                       style="border:2px solid {{ $selectedId == $item->id ? '#6366f1' : '#e2e8f0' }};border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s;position:relative">
+                    @if($isImg2)
+                      <img src="{{ $item->url() }}" alt="{{ $item->original_name }}" style="width:100%;height:80px;object-fit:cover;display:block" loading="lazy">
+                    @else
+                      <div style="height:80px;background:#f0f2ff;display:grid;place-items:center">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      </div>
+                    @endif
+                    <div style="padding:3px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151">{{ $item->original_name }}</div>
+                    @if($selectedId == $item->id)
+                      <div class="pchk" style="position:absolute;top:4px;right:4px;background:#6366f1;color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px">✓</div>
+                    @endif
+                  </div>
+                @endforeach
+              </div>
+            </div>
+
           @elseif($type === 'media-multiple')
             @php
               $selectedIds = old($field, $record->exists ? $record->images->pluck('id')->all() : []);
@@ -92,7 +126,7 @@
 
             <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin:10px 0">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              Browse Images
+              Browse Gallery Images
             </button>
 
             <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
@@ -113,43 +147,6 @@
               </div>
             </div>
             <small style="display:block;color:#6b8086;margin-top:6px">Select extra package photos from your media library. The main package image is included automatically.</small>
-
-            {{-- Toggle button --}}
-            <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin-bottom:10px">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-              Browse Images
-            </button>
-
-            {{-- Image picker grid --}}
-            <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
-              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">
-                {{-- None option --}}
-                <div onclick="pickMedia('{{ $field }}','','','','')"
-                     style="border:2px dashed #c7d2fe;border-radius:10px;height:80px;display:grid;place-items:center;cursor:pointer;font-size:11px;color:#818cf8;transition:background .15s"
-                     onmouseover="this.style.background='#eff0ff'" onmouseout="this.style.background=''">None</div>
-                @foreach($media as $item)
-                  @php
-                    $ext2 = strtolower(pathinfo($item->original_name ?? '', PATHINFO_EXTENSION));
-                    $isImg2 = in_array($ext2, ['jpg','jpeg','png','gif','webp','svg']);
-                  @endphp
-                  <div id="popt-{{ $field }}-{{ $item->id }}"
-                       onclick="pickMedia('{{ $field }}','{{ $item->id }}','{{ $item->url() }}',{{ json_encode($item->original_name) }},{{ json_encode($item->mime_type) }})"
-                       style="border:2px solid {{ $selectedId == $item->id ? '#6366f1' : '#e2e8f0' }};border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s;position:relative">
-                    @if($isImg2)
-                      <img src="{{ $item->url() }}" alt="{{ $item->original_name }}" style="width:100%;height:80px;object-fit:cover;display:block" loading="lazy">
-                    @else
-                      <div style="height:80px;background:#f0f2ff;display:grid;place-items:center">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                      </div>
-                    @endif
-                    <div style="padding:3px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151">{{ $item->original_name }}</div>
-                    @if($selectedId == $item->id)
-                      <div class="pchk" style="position:absolute;top:4px;right:4px;background:#6366f1;color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px">✓</div>
-                    @endif
-                  </div>
-                @endforeach
-              </div>
-            </div>
 
           @elseif(str_starts_with($type, 'select:'))
             @php $selectedOption = (string) old($field, $record->{$field} ?? ($field === 'rating' ? '5' : '')); @endphp

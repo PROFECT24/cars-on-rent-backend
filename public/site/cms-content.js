@@ -258,7 +258,7 @@
           ${inclusions.length ? `<section class="package-modal__inclusions"><h3>Package Inclusions</h3><ul>${inclusions.map(value => `<li>${svg('check')}${esc(value)}</li>`).join('')}</ul></section>` : ''}
           <div class="package-modal__price">
             <div><span>Starting From</span><strong>${esc(displayPrice)}</strong><small>/ per person</small></div>
-            <a class="package-card__cta package-card__cta--primary" href="${phone ? `tel:${esc(phone)}` : '#contact'}">${svg('phone')}Call Now</a>
+            <a class="package-card__cta package-card__cta--primary" href="${phone ? `tel:${esc(phone)}` : '#contact'}">${svg('phone')}<span>Call Now</span></a>
           </div>
         </div>`;
       modal.hidden = false;

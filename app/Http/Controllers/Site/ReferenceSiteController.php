@@ -20,9 +20,9 @@ class ReferenceSiteController extends Controller
     public function home(): Response
     {
         $html = file_get_contents(resource_path('site/reference-home.html'));
-        $html = str_replace(['css/style.css', 'js/script.js', 'images/'], ['/site/css/style.css?v=20261203-package-trust-gallery', '/site/reference.js?v=20261121-gallery-modal-click', '/site/images/'], $html);
+        $html = str_replace(['css/style.css', 'js/script.js', 'images/'], ['/site/css/style.css?v=20261203-package-call-centered', '/site/reference.js?v=20261121-gallery-modal-click', '/site/images/'], $html);
         $html = str_replace(['href="blog.html"', 'href="index.html#'], ['href="/blog"', 'href="/#'], $html);
-        $html = str_replace('</body>', '<script src="/site/cms-content.js?v=20261203-package-trust-gallery" defer></script></body>', $html);
+        $html = str_replace('</body>', '<script src="/site/cms-content.js?v=20261203-package-call-centered" defer></script></body>', $html);
 
         return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }

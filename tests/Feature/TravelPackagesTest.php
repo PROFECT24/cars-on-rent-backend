@@ -107,11 +107,20 @@ class TravelPackagesTest extends TestCase
         ]);
         $package->images()->attach($galleryImage->id);
 
-        $this->get("/admin/packages/{$package->id}/edit")
-            ->assertOk()
+        $response = $this->get("/admin/packages/{$package->id}/edit")
+            ->assertOk();
+        $html = $response->getContent();
+
+        $this->assertSame(1, substr_count($html, 'Browse Main Image'));
+        $this->assertSame(1, substr_count($html, 'Browse Gallery Images'));
+        $response
             ->assertSee('Private vehicle', false)
             ->assertSee('Driver &amp; fuel', false)
             ->assertSee('name="gallery_image_ids[]" value="'.$galleryImage->id.'"', false)
             ->assertSee('class="package-gallery-option is-selected"', false);
+
+        $createHtml = $this->get('/admin/packages/create')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($createHtml, 'Browse Main Image'));
+        $this->assertSame(1, substr_count($createHtml, 'Browse Gallery Images'));
     }
 }
