@@ -24,7 +24,7 @@
 
     <div class="grid">
       @foreach($definition['fields'] as $field => $type)
-        @php $fullWidth = in_array($type, ['textarea','richtext','boolean','media']); @endphp
+        @php $fullWidth = in_array($type, ['textarea','richtext','boolean','media','media-multiple']); @endphp
         <div style="{{ $fullWidth ? 'grid-column:1/-1' : '' }}">
           <label for="{{ $field }}">{{ $module === 'packages' && $field === 'price' ? 'Price (₹)' : ucwords(str_replace('_', ' ', $field)) }}</label>
 
@@ -66,6 +66,18 @@
                 <span style="color:#94a3b8;font-size:13px">No image selected</span>
               @endif
             </div>
+
+          @elseif($type === 'media-multiple')
+            @php
+              $selectedIds = old($field, $record->exists ? $record->images->pluck('id')->all() : []);
+              $selectedIds = array_map('strval', (array) $selectedIds);
+            @endphp
+            <select id="{{ $field }}" name="{{ $field }}[]" multiple size="8">
+              @foreach($media as $item)
+                <option value="{{ $item->id }}" @selected(in_array((string) $item->id, $selectedIds, true))>{{ $item->original_name }}</option>
+              @endforeach
+            </select>
+            <small style="display:block;color:#6b8086;margin-top:6px">Select additional package photos (Ctrl/Cmd-click for multiple). The main package image is included automatically.</small>
 
             {{-- Toggle button --}}
             <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin-bottom:10px">
@@ -125,6 +137,9 @@
 
           @if($module === 'banners' && $field === 'placement')
             <small style="display:block;color:#6b8086;margin-top:6px">Choose Blog to use this as the /blog hero. Set its eyebrow, title, description, and select a background image. Upload new images in Media Library first.</small>
+          @endif
+          @if($module === 'packages' && $field === 'inclusions')
+            <small style="display:block;color:#6b8086;margin-top:6px">Enter one inclusion per line, for example: Private vehicle (SUV / Tempo), Driver &amp; fuel, Inner line permits.</small>
           @endif
 
           @error($field)

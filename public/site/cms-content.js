@@ -81,12 +81,13 @@
             </div>
             <div class="package-card__footer">
               <div><span class="package-card__starting">Starting From</span><strong>${esc(displayPrice)}</strong><span class="package-card__per-person">/ per person</span></div>
-              <a class="package-card__cta" href="tel:${esc(phone)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1Z"/></svg>Call Now</a>
+              <button class="package-card__cta package-card__details" type="button" data-package-id="${esc(item.id)}">View Details</button>
             </div>
           </div>
         </article>`;
       }).join('');
       initPackageSlider();
+      initPackageModal(packages, phone);
     }
     const selectOptions=(data.fleet||[]).map(v=>`<option>${esc(v.name)}</option>`).join(''); document.querySelectorAll('#q-vehicle,#e-vehicle').forEach(sel=>{const first=sel.querySelector('option')?.outerHTML||'<option value="">Select vehicle</option>';sel.innerHTML=first+selectOptions;});
     const destinations=document.querySelector('#destGrid');if(destinations) destinations.innerHTML=(data.destinations||[]).map(d=>`<button class="dcard reveal is-in js-dest-wa" type="button" data-dest="${esc(d.name)}"><img src="${url(d.image)}" alt="${esc(d.image_alt||d.name)}" loading="lazy"><span class="dcard__body"><h3>${esc(d.name)}</h3><p>${esc(d.description)}</p><span class="dcard__cta">Plan This Trip ${svg('road')}</span></span></button>`).join('');
@@ -179,7 +180,7 @@
       track,
       root.querySelector('#packagePrev'),
       root.querySelector('#packageNext'),
-      root.querySelector('#packageDots'),
+      null,
       () => window.matchMedia('(max-width: 768px)').matches ? 1 : window.matchMedia('(max-width: 1024px)').matches ? 2 : 3
     );
     const floatingActions = document.querySelector('.fabs');
@@ -189,6 +190,100 @@
       }, {threshold: 0.1});
       observer.observe(root);
     }
+  }
+
+  function initPackageModal(packages, phone) {
+    const modal = document.getElementById('packageModal');
+    const dialog = modal?.querySelector('.package-modal__dialog');
+    const content = document.getElementById('packageModalContent');
+    const closeButton = modal?.querySelector('.package-modal__close');
+    const packageById = new Map(packages.map(item => [String(item.id), item]));
+    let returnFocus = null;
+    let imageIndex = 0;
+    let packageImages = [];
+
+    if (!modal || !dialog || !content || !closeButton) return;
+
+    const close = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      returnFocus?.focus();
+    };
+    const showImage = (index) => {
+      if (!packageImages.length) return;
+      imageIndex = (index + packageImages.length) % packageImages.length;
+      const mainImage = content.querySelector('.package-modal__main-image');
+      if (mainImage) mainImage.src = packageImages[imageIndex];
+      content.querySelectorAll('.package-modal__thumb').forEach((thumb, thumbIndex) => {
+        thumb.classList.toggle('is-active', thumbIndex === imageIndex);
+        thumb.setAttribute('aria-pressed', String(thumbIndex === imageIndex));
+      });
+    };
+    const open = (item, trigger) => {
+      returnFocus = trigger;
+      const price = String(item.price || '').trim();
+      const displayPrice = price.startsWith('₹') ? price : `₹${price}`;
+      packageImages = [item.image, ...(item.images || [])]
+        .filter(Boolean)
+        .map(url)
+        .filter((source, index, sources) => source && sources.indexOf(source) === index);
+      imageIndex = 0;
+      const inclusions = Array.isArray(item.inclusions) ? item.inclusions.filter(Boolean) : [];
+      const badge = item.badge || 'TRAVEL PACKAGE';
+      const imageMarkup = packageImages.length
+        ? `<div class="package-modal__gallery">
+             <div class="package-modal__photo">
+               <img class="package-modal__main-image" src="${esc(packageImages[0])}" alt="${esc(item.title)}">
+               <span class="package-modal__badge">${svg('mountain')}${esc(badge)}</span>
+               <button class="package-modal__image-nav package-modal__image-nav--prev" type="button" aria-label="Previous package photo">‹</button>
+               <button class="package-modal__image-nav package-modal__image-nav--next" type="button" aria-label="Next package photo">›</button>
+             </div>
+             <div class="package-modal__thumbs">${packageImages.map((source, index) => `<button class="package-modal__thumb${index === 0 ? ' is-active' : ''}" type="button" aria-label="Show package photo ${index + 1}" aria-pressed="${index === 0}"><img src="${esc(source)}" alt=""></button>`).join('')}</div>
+           </div>`
+        : `<div class="package-modal__gallery package-modal__gallery--empty"><span>${svg('mountain')}</span><strong>${esc(badge)}</strong></div>`;
+
+      content.innerHTML = `${imageMarkup}
+        <div class="package-modal__details">
+          <h2 id="packageModalTitle">${esc(item.title)}</h2>
+          ${item.region ? `<p class="package-modal__region">${svg('pin')}<span>${esc(item.region)}</span></p>` : ''}
+          <p class="package-modal__description">${esc(item.description)}</p>
+          <div class="package-modal__meta">
+            ${item.group_size ? `<span>${svg('users')}${esc(item.group_size)}</span>` : ''}
+            ${item.vehicle ? `<span>${svg('car')}${esc(item.vehicle)}</span>` : ''}
+            ${item.duration ? `<span>${svg('calendar')}${esc(item.duration)}</span>` : ''}
+          </div>
+          ${inclusions.length ? `<section class="package-modal__inclusions"><h3>Package Inclusions</h3><ul>${inclusions.map(value => `<li>${svg('check')}${esc(value)}</li>`).join('')}</ul></section>` : ''}
+          <div class="package-modal__price">
+            <div><span>Starting From</span><strong>${esc(displayPrice)}</strong><small>/ per person</small></div>
+            <a class="package-card__cta package-card__cta--primary" href="${phone ? `tel:${esc(phone)}` : '#contact'}">${svg('phone')}Call Now</a>
+          </div>
+          <div class="package-modal__trust"><span class="package-modal__trust-icon">${svg('shield')}</span><div><strong>Trusted &amp; Safe Travel</strong><p>Verified stays, local guides and 24/7 support for a worry-free journey.</p></div></div>
+        </div>`;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      closeButton.focus();
+    };
+
+    document.getElementById('packageGrid')?.addEventListener('click', event => {
+      const trigger = event.target.closest('.package-card__details');
+      const item = trigger && packageById.get(trigger.dataset.packageId);
+      if (item) open(item, trigger);
+    });
+    closeButton.addEventListener('click', close);
+    modal.addEventListener('click', event => { if (event.target === modal) close(); });
+    dialog.addEventListener('click', event => {
+      if (event.target.closest('.package-modal__image-nav--prev')) showImage(imageIndex - 1);
+      if (event.target.closest('.package-modal__image-nav--next')) showImage(imageIndex + 1);
+      const thumbnail = event.target.closest('.package-modal__thumb');
+      if (thumbnail) showImage([...content.querySelectorAll('.package-modal__thumb')].indexOf(thumbnail));
+    });
+    document.addEventListener('keydown', event => {
+      if (modal.hidden) return;
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowLeft') showImage(imageIndex - 1);
+      if (event.key === 'ArrowRight') showImage(imageIndex + 1);
+    });
   }
 
   function initializeSlider(root, viewport, track, prev, next, dotsContainer, getPerView) {

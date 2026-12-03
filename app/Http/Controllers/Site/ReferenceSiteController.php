@@ -20,9 +20,9 @@ class ReferenceSiteController extends Controller
     public function home(): Response
     {
         $html = file_get_contents(resource_path('site/reference-home.html'));
-        $html = str_replace(['css/style.css', 'js/script.js', 'images/'], ['/site/css/style.css?v=20261121-desktop-spacing', '/site/reference.js?v=20261121-gallery-modal-click', '/site/images/'], $html);
+        $html = str_replace(['css/style.css', 'js/script.js', 'images/'], ['/site/css/style.css?v=20261203-package-modal', '/site/reference.js?v=20261121-gallery-modal-click', '/site/images/'], $html);
         $html = str_replace(['href="blog.html"', 'href="index.html#'], ['href="/blog"', 'href="/#'], $html);
-        $html = str_replace('</body>', '<script src="/site/cms-content.js?v=20261121-gallery-modal" defer></script></body>', $html);
+        $html = str_replace('</body>', '<script src="/site/cms-content.js?v=20261203-package-modal" defer></script></body>', $html);
 
         return response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
@@ -39,7 +39,7 @@ class ReferenceSiteController extends Controller
             'settings' => WebsiteSetting::query()->pluck('value', 'key'),
             'sections' => $page->sections->keyBy('type')->map(fn ($section) => $section->content),
             'fleet' => FleetVehicle::query()->with(['image', 'features'])->where('is_active', true)->orderBy('position')->get(),
-            'packages' => TravelPackage::query()->with('image')->where('is_active', true)->orderByDesc('id')->get(),
+            'packages' => TravelPackage::query()->with(['image', 'images'])->where('is_active', true)->orderByDesc('id')->get(),
             'destinations' => Destination::query()->with('image')->where('is_active', true)->orderBy('position')->get(),
             'services' => Service::query()->where('is_active', true)->orderBy('position')->get(),
             'gallery' => GalleryImage::query()->with('media')->where('is_active', true)->orderBy('position')->get(),

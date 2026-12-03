@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Page;
+use App\Models\Media;
 use App\Models\TravelPackage;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -47,5 +49,47 @@ class TravelPackagesTest extends TestCase
             ->assertJsonPath('packages.0.badge', 'MOUNTAIN RETREAT')
             ->assertJsonPath('packages.0.region', 'Arunachal Pradesh')
             ->assertJsonPath('packages.1.title', 'Earlier Package');
+    }
+
+    public function test_cms_content_includes_package_inclusions_and_gallery_images(): void
+    {
+        Page::create(['title' => 'Home', 'slug' => 'home', 'status' => 'published']);
+        $mainImage = Media::create(['path' => 'packages/main.jpg', 'original_name' => 'main.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
+        $galleryImage = Media::create(['path' => 'packages/gallery.jpg', 'original_name' => 'gallery.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
+        $package = TravelPackage::create([
+            'title' => 'Highland Escape',
+            'description' => 'A scenic trip.',
+            'price' => '15000',
+            'image_id' => $mainImage->id,
+            'inclusions' => ['Private vehicle', 'Driver & fuel'],
+        ]);
+        $package->images()->attach($galleryImage->id);
+
+        $this->getJson('/cms-content')
+            ->assertOk()
+            ->assertJsonPath('packages.0.inclusions.0', 'Private vehicle')
+            ->assertJsonPath('packages.0.images.0.id', $galleryImage->id)
+            ->assertJsonPath('packages.0.image.id', $mainImage->id);
+    }
+
+    public function test_admin_can_save_package_inclusions_and_gallery_images(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $mainImage = Media::create(['path' => 'packages/main.jpg', 'original_name' => 'main.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
+        $galleryImage = Media::create(['path' => 'packages/gallery.jpg', 'original_name' => 'gallery.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
+
+        $this->post('/admin/packages', [
+            'title' => 'Highland Escape',
+            'description' => 'A scenic trip.',
+            'price' => '15000',
+            'image_id' => $mainImage->id,
+            'gallery_image_ids' => [$galleryImage->id],
+            'inclusions' => "Private vehicle\nDriver & fuel",
+            'is_active' => '1',
+        ])->assertRedirect('/admin/packages');
+
+        $package = TravelPackage::query()->firstOrFail();
+        $this->assertSame(['Private vehicle', 'Driver & fuel'], $package->inclusions);
+        $this->assertSame([$galleryImage->id], $package->images()->pluck('media.id')->all());
     }
 }

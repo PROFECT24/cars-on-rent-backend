@@ -25,7 +25,7 @@ class CrudController extends Controller
         'blog' => ['label'=>'Blog Posts','model'=>Post::class,'fields'=>['title'=>'text','slug'=>'text','excerpt'=>'textarea','body'=>'richtext','featured_image_id'=>'media','status'=>'select:draft,published','published_at'=>'datetime-local','meta_title'=>'text','meta_description'=>'textarea']],
         'media' => ['label'=>'Media Library','model'=>Media::class,'fields'=>['upload'=>'upload','title'=>'text','alt_text'=>'text','description'=>'textarea']],
         'fleet' => ['label'=>'Fleet Vehicles','model'=>FleetVehicle::class,'fields'=>['name'=>'text','badge'=>'text','image_id'=>'media','image_alt'=>'text','enquiry_label'=>'text','position'=>'number','is_active'=>'boolean']],
-        'packages' => ['label'=>'Travel Packages','model'=>TravelPackage::class,'fields'=>['title'=>'text','description'=>'textarea','price'=>'text','image_id'=>'media','badge'=>'text','region'=>'text','duration'=>'text','group_size'=>'text','vehicle'=>'text','is_active'=>'boolean']],
+        'packages' => ['label'=>'Travel Packages','model'=>TravelPackage::class,'fields'=>['title'=>'text','description'=>'textarea','price'=>'text','image_id'=>'media','gallery_image_ids'=>'media-multiple','badge'=>'text','region'=>'text','duration'=>'text','group_size'=>'text','vehicle'=>'text','inclusions'=>'textarea','is_active'=>'boolean']],
         'destinations' => ['label'=>'Destinations','model'=>Destination::class,'fields'=>['name'=>'text','description'=>'textarea','image_id'=>'media','image_alt'=>'text','position'=>'number','is_active'=>'boolean']],
         'services' => ['label'=>'Services','model'=>Service::class,'fields'=>['icon'=>'select:car,plane,road,mountain,case,users','title'=>'text','description'=>'textarea','position'=>'number','is_active'=>'boolean']],
         'gallery' => ['label'=>'Gallery Images','model'=>GalleryImage::class,'fields'=>['media_id'=>'media','title'=>'text','description'=>'textarea','position'=>'number','is_active'=>'boolean']],
@@ -42,7 +42,10 @@ class CrudController extends Controller
         [$definition, $model] = $this->definition($request, $module);
         $data = $this->validated($request, $module, false);
         if ($module === 'media') $model::create($this->mediaData($request, $data));
-        else $model::create($this->prepare($data, $module));
+        else {
+            $record = $model::create($this->prepare($data, $module));
+            if ($module === 'packages') $record->images()->sync($data['gallery_image_ids'] ?? []);
+        }
         $this->clearPublicCache();
         return redirect()->route('admin.module.index', $module)->with('status', $definition['label'].' created.');
     }
@@ -53,7 +56,10 @@ class CrudController extends Controller
         $record = $model::findOrFail($id);
         $data = $this->validated($request, $module, true, $record);
         if ($module === 'media') $record->update($this->mediaData($request, $data, $record));
-        else $record->update($this->prepare($data, $module));
+        else {
+            $record->update($this->prepare($data, $module));
+            if ($module === 'packages') $record->images()->sync($data['gallery_image_ids'] ?? []);
+        }
         $this->clearPublicCache();
         return redirect()->route('admin.module.index', $module)->with('status', $definition['label'].' updated.');
     }
@@ -87,6 +93,9 @@ class CrudController extends Controller
             $rules[$field] = match (true) {
                 $module === 'packages' && $field === 'image_id' => ['required', 'integer', 'exists:media,id'],
                 $module === 'packages' && in_array($field, ['title', 'description', 'price'], true) => ['required', 'string', 'max:'.($type === 'textarea' ? 50000 : 255)],
+                $module === 'packages' && $field === 'gallery_image_ids' => ['nullable', 'array'],
+                $module === 'packages' && $field === 'gallery_image_ids.*' => ['integer', 'exists:media,id'],
+                $module === 'packages' && $field === 'inclusions' => ['nullable', 'string', 'max:10000'],
                 $type === 'upload' => [$updating ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 $type === 'email' => ['required','email','max:255', 'unique:users,email'.($updating ? ','.$record->id : '')],
                 $type === 'password' => [$updating ? 'nullable' : 'required', 'string','min:12'],
@@ -98,12 +107,17 @@ class CrudController extends Controller
                 default => ['nullable','string','max:'.($type === 'textarea' ? 50000 : 255)],
             };
         }
+        if ($module === 'packages') $rules['gallery_image_ids.*'] = ['integer', 'exists:media,id'];
         return $request->validate($rules);
     }
 
     private function prepare(array $data, string $module): array
     {
         foreach (self::MAP[$module]['fields'] as $field=>$type) if ($type === 'boolean') $data[$field] = array_key_exists($field, $data);
+        if ($module === 'packages') {
+            unset($data['gallery_image_ids']);
+            $data['inclusions'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $data['inclusions'] ?? '') ?: [])));
+        }
         if (in_array($module, ['blog'], true)) { $data['slug'] = Str::slug($data['slug'] ?: $data['title']); if (($data['status'] ?? '') === 'published' && empty($data['published_at'])) $data['published_at'] = now(); }
         if ($module === 'users') { if (empty($data['password'])) unset($data['password']); else $data['password'] = Hash::make($data['password']); }
         return $data;

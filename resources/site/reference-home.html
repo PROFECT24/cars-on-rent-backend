@@ -260,12 +260,19 @@
       </div>
       <div class="package-slider__controls">
         <button class="package-slider__arrow" id="packagePrev" type="button" aria-label="Previous packages" hidden>‹</button>
-        <div class="package-slider__dots" id="packageDots" role="group" aria-label="Package slides"></div>
         <button class="package-slider__arrow" id="packageNext" type="button" aria-label="Next packages" hidden>›</button>
       </div>
     </div>
   </div>
 </section>
+
+<div class="package-modal" id="packageModal" hidden>
+  <div class="package-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="packageModalTitle" tabindex="-1">
+    <button class="package-modal__close" type="button" aria-label="Close package details">×</button>
+    <div class="package-modal__content" id="packageModalContent"></div>
+    <div class="package-modal__footer"><span aria-hidden="true">▣</span> Customizable itinerary available. Contact us to plan your perfect trip!</div>
+  </div>
+</div>
 
 <!-- ============ DESTINATIONS ============ -->
 <section class="section" id="destinations">
@@ -351,6 +358,7 @@
       <p class="eyebrow eyebrow--dark reveal">Testimonials</p>
       <h2 class="h2 reveal">What Our Customers Say</h2>
       <p class="section-head__sub reveal">Experiences shared by travellers who chose Cars on Rent.</p>
+      <a class="google-reviews-link" href="https://share.google/XA6XIJnzKmG4KhgJ2" target="_blank" rel="noopener noreferrer">Read our reviews on Google <span aria-hidden="true">↗</span></a>
     </header>
     <div class="tslider" id="testimonialSlider">
       <div class="tslider__viewport">
