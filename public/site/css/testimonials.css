@@ -1,0 +1,15 @@
+/* ── Testimonials Section ──────────────────────────── */
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+@media(max-width:960px){.testimonials-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.testimonials-grid{grid-template-columns:1fr}}
+.tcard{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:18px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 14px rgba(0,0,0,.06);transition:transform .22s,box-shadow .22s}
+.tcard:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(0,0,0,.11)}
+.tcard__avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #f0f2ff;flex:0 0 56px}
+.tcard__avatar--init{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#c8a85d,#a07840);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700;flex:0 0 56px}
+.tcard__body{display:flex;flex-direction:column;gap:10px}
+.tcard__stars{display:flex;gap:2px}
+.tstar{color:#d1d5db;font-size:19px;line-height:1}
+.tstar--on{color:#f59e0b}
+.tcard__quote{font-size:14.5px;line-height:1.75;color:#374151;font-style:italic;margin:0}
+.tcard__author strong{display:block;font-size:14px;font-weight:700;color:#111827}
+.tcard__author span{font-size:12px;color:#6b7280}

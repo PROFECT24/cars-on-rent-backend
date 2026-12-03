@@ -1,0 +1,214 @@
+<x-admin-layout>
+  @php
+    $editing = $record->exists;
+  @endphp
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div>
+      <h1 style="margin:0">{{ $editing ? 'Edit' : 'Add' }} {{ rtrim($definition['label'], 's') }}</h1>
+      <p style="color:#6b8086">Changes are saved to the CMS database.</p>
+    </div>
+    <a class="btn btn--soft" href="{{ route('admin.module.index', $module) }}">← Back</a>
+  </div>
+
+  <form class="card" method="post" enctype="multipart/form-data"
+        action="{{ $editing ? route('admin.crud.update', [$module, $record->id]) : route('admin.crud.store', $module) }}">
+    @csrf
+    @if($editing) @method('PUT') @endif
+
+    @if($errors->any())
+      <div class="notice" style="background:#fff0f0;color:#a52b2b">
+        <strong>Please correct the highlighted fields.</strong>
+      </div>
+    @endif
+
+    <div class="grid">
+      @foreach($definition['fields'] as $field => $type)
+        @php $fullWidth = in_array($type, ['textarea','richtext','boolean','media']); @endphp
+        <div style="{{ $fullWidth ? 'grid-column:1/-1' : '' }}">
+          <label for="{{ $field }}">{{ $module === 'packages' && $field === 'price' ? 'Price (₹)' : ucwords(str_replace('_', ' ', $field)) }}</label>
+
+          @if($type === 'textarea')
+            <textarea id="{{ $field }}" name="{{ $field }}">{{ old($field, $record->{$field} ?? '') }}</textarea>
+
+          @elseif($type === 'richtext')
+            <textarea class="ckeditor-richtext" id="{{ $field }}" name="{{ $field }}">{{ old($field, $record->{$field} ?? '') }}</textarea>
+
+          @elseif($type === 'boolean')
+            <label class="toggle-wrap" for="{{ $field }}">
+              <input class="toggle-input" id="{{ $field }}" type="checkbox" name="{{ $field }}" value="1"
+                     @checked(old($field, $record->{$field} ?? true))>
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label-text">Enabled / active</span>
+            </label>
+
+          @elseif($type === 'media')
+            @php
+              $selectedId = old($field, $record->{$field} ?? '');
+              $selectedItem = $media->firstWhere('id', $selectedId);
+            @endphp
+            {{-- Hidden value --}}
+            <input type="hidden" name="{{ $field }}" id="{{ $field }}" value="{{ $selectedId }}">
+
+            {{-- Preview bar --}}
+            <div id="pprev-{{ $field }}" style="display:flex;align-items:center;gap:14px;padding:14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fafbff;margin-bottom:10px;min-height:68px">
+              @if($selectedItem)
+                <img class="admin-image-preview-trigger" data-admin-image-preview src="{{ $selectedItem->url() }}" alt="{{ $selectedItem->original_name }}" role="button" tabindex="0" aria-label="Preview {{ $selectedItem->original_name }}" style="width:72px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 72px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-weight:600;font-size:13px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $selectedItem->original_name }}</div>
+                  <div style="font-size:11px;color:#94a3b8">{{ $selectedItem->mime_type }}</div>
+                </div>
+                <button type="button" onclick="clearPick('{{ $field }}')" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0 4px" title="Clear">×</button>
+              @else
+                <div style="width:72px;height:56px;border-radius:8px;border:2px dashed #c7d2fe;background:#eff0ff;display:grid;place-items:center;flex:0 0 72px">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </div>
+                <span style="color:#94a3b8;font-size:13px">No image selected</span>
+              @endif
+            </div>
+
+            {{-- Toggle button --}}
+            <button type="button" onclick="toggleGrid('{{ $field }}')" class="btn btn--soft" style="font-size:13px;margin-bottom:10px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Browse Images
+            </button>
+
+            {{-- Image picker grid --}}
+            <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">
+                {{-- None option --}}
+                <div onclick="pickMedia('{{ $field }}','','','','')"
+                     style="border:2px dashed #c7d2fe;border-radius:10px;height:80px;display:grid;place-items:center;cursor:pointer;font-size:11px;color:#818cf8;transition:background .15s"
+                     onmouseover="this.style.background='#eff0ff'" onmouseout="this.style.background=''">None</div>
+                @foreach($media as $item)
+                  @php
+                    $ext2 = strtolower(pathinfo($item->original_name ?? '', PATHINFO_EXTENSION));
+                    $isImg2 = in_array($ext2, ['jpg','jpeg','png','gif','webp','svg']);
+                  @endphp
+                  <div id="popt-{{ $field }}-{{ $item->id }}"
+                       onclick="pickMedia('{{ $field }}','{{ $item->id }}','{{ $item->url() }}',{{ json_encode($item->original_name) }},{{ json_encode($item->mime_type) }})"
+                       style="border:2px solid {{ $selectedId == $item->id ? '#6366f1' : '#e2e8f0' }};border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s;position:relative">
+                    @if($isImg2)
+                      <img src="{{ $item->url() }}" alt="{{ $item->original_name }}" style="width:100%;height:80px;object-fit:cover;display:block" loading="lazy">
+                    @else
+                      <div style="height:80px;background:#f0f2ff;display:grid;place-items:center">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      </div>
+                    @endif
+                    <div style="padding:3px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151">{{ $item->original_name }}</div>
+                    @if($selectedId == $item->id)
+                      <div class="pchk" style="position:absolute;top:4px;right:4px;background:#6366f1;color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px">✓</div>
+                    @endif
+                  </div>
+                @endforeach
+              </div>
+            </div>
+
+          @elseif(str_starts_with($type, 'select:'))
+            @php $selectedOption = (string) old($field, $record->{$field} ?? ($field === 'rating' ? '5' : '')); @endphp
+            <select id="{{ $field }}" name="{{ $field }}">
+              @foreach(explode(',', substr($type, 7)) as $option)
+                <option value="{{ $option }}" @selected($selectedOption === (string) $option)>{{ $field === 'rating' ? $option.' star'.($option === '1' ? '' : 's') : ucfirst($option) }}</option>
+              @endforeach
+            </select>
+
+          @elseif($type === 'upload')
+            <input id="{{ $field }}" type="file" name="{{ $field }}" accept="image/jpeg,image/png,image/webp">
+            @if($editing)
+              <small style="color:#6b8086">Leave empty to keep the current image.</small>
+            @endif
+
+          @else
+            <input id="{{ $field }}" type="{{ $type }}" name="{{ $field }}"
+                   value="{{ old($field, $type === 'password' ? '' : ($record->{$field} ?? '')) }}">
+          @endif
+
+          @if($module === 'banners' && $field === 'placement')
+            <small style="display:block;color:#6b8086;margin-top:6px">Choose Blog to use this as the /blog hero. Set its eyebrow, title, description, and select a background image. Upload new images in Media Library first.</small>
+          @endif
+
+          @error($field)
+            <div style="color:#b42318;font-size:12px;margin-top:5px">{{ $message }}</div>
+          @enderror
+        </div>
+      @endforeach
+    </div>
+
+    @if($module === 'media' && $editing)
+      <div style="margin-top:20px">
+        <label>Current image preview</label>
+        <img class="admin-image-preview-trigger" data-admin-image-preview role="button" tabindex="0" aria-label="Preview {{ $record->original_name }}"
+             style="max-width:300px;max-height:220px;border-radius:10px;border:1px solid #deeaec"
+             src="{{ $record->url() }}" alt="{{ $record->alt_text }}">
+      </div>
+    @endif
+
+    <button class="btn" style="margin-top:22px">{{ $editing ? 'Save changes' : 'Create record' }}</button>
+  </form>
+
+    <style>
+      .ck-editor, .ck-editor__editable { width: 100%; }
+      .ck-editor__editable_inline { min-height: 360px; }
+    </style>
+    <script src="{{ asset('ckeditor5/ckeditor.js') }}?v=44.3.0"></script>
+    <script>
+    if (window.ClassicEditor) {
+      document.querySelectorAll('.ckeditor-richtext').forEach(function (textarea) {
+        ClassicEditor.create(textarea, {
+          licenseKey: 'GPL',
+          toolbar: {
+            items: [
+              'heading', '|',
+              'bold', 'italic', 'underline', 'strikethrough', '|',
+              'bulletedList', 'numberedList', 'blockQuote', '|',
+              'alignment', 'link', '|',
+              'insertTable', 'undo', 'redo'
+            ]
+          }
+        }).catch(function (error) {
+          console.error('CKEditor 5 failed to initialize:', error);
+        });
+      });
+    }
+    </script>
+
+  {{-- Media picker JS — placed outside @foreach to avoid Blade parser confusion --}}
+  <script>
+  function toggleGrid(f){
+    var g=document.getElementById('pgrid-'+f);
+    g.style.display=g.style.display==='none'?'block':'none';
+  }
+  function pickMedia(f,id,url,name,mime){
+    document.getElementById(f).value=id;
+    var p=document.getElementById('pprev-'+f);
+    if(id){
+      p.innerHTML='<img class="admin-image-preview-trigger" data-admin-image-preview role="button" tabindex="0" aria-label="Preview selected image" src="'+url+'" style="width:72px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 72px" alt="">'
+        +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+name+'</div>'
+        +'<div style="font-size:11px;color:#94a3b8">'+mime+'</div></div>'
+        +'<button type="button" onclick="clearPick(\''+f+'\')" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0 4px" title="Clear">\u00d7</button>';
+    } else {
+      p.innerHTML='<div style="width:72px;height:56px;border-radius:8px;border:2px dashed #c7d2fe;background:#eff0ff;display:grid;place-items:center;flex:0 0 72px">'
+        +'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+        +'</div><span style="color:#94a3b8;font-size:13px">No image selected</span>';
+    }
+    document.querySelectorAll('[id^="popt-'+f+'-"]').forEach(function(el){
+      el.style.borderColor='#e2e8f0';
+      var c=el.querySelector('.pchk'); if(c) c.remove();
+    });
+    if(id){
+      var o=document.getElementById('popt-'+f+'-'+id);
+      if(o){
+        o.style.borderColor='#6366f1';
+        var chk=document.createElement('div');
+        chk.className='pchk';
+        chk.style.cssText='position:absolute;top:4px;right:4px;background:#6366f1;color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px';
+        chk.textContent='\u2713';
+        o.appendChild(chk);
+      }
+    }
+    document.getElementById('pgrid-'+f).style.display='none';
+  }
+  function clearPick(f){pickMedia(f,'','','','');}
+  </script>
+
+</x-admin-layout>

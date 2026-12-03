@@ -1,0 +1,25 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\Imports\PreviousContentImporter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ExampleTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * A basic test example.
+     */
+    public function test_the_application_returns_a_successful_response(): void
+    {
+        $this->app->make(PreviousContentImporter::class)->import();
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Explore Northeast India in Comfort.');
+    }
+}
