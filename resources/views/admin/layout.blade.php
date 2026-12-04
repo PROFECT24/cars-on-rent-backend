@@ -149,8 +149,9 @@ body{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;font-size:14px;backg
 
 /* ── Stat Cards ────────────────────────────────────────── */
 .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
-.stat-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;box-shadow:0 2px 16px rgba(99,102,241,.06);transition:transform .2s,box-shadow .2s;overflow:hidden;position:relative}
+.stat-card{display:block;color:inherit;text-decoration:none;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;box-shadow:0 2px 16px rgba(99,102,241,.06);transition:transform .2s,box-shadow .2s;overflow:hidden;position:relative}
 .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(99,102,241,.12)}
+.stat-card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .stat-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px}
 .stat-icon svg{width:22px;height:22px}
 .stat-num{font-size:32px;font-weight:800;color:var(--text);line-height:1;margin-bottom:4px}

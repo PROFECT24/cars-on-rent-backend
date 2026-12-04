@@ -14,74 +14,74 @@
   <div class="stats-grid">
 
     {{-- Published Blogs --}}
-    <div class="stat-card">
+    <a class="stat-card" href="{{ route('admin.module.index','blog') }}">
       <div class="stat-icon" style="background:#eff6ff">
         <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       </div>
       <div class="stat-num">{{ $stats['posts'] }}</div>
       <div class="stat-label">Published blogs</div>
-      <a href="{{ route('admin.module.index','blog') }}" class="stat-link" style="color:#3b82f6">
+      <span class="stat-link" style="color:#3b82f6">
         View all
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      </span>
       <svg class="stat-wave" viewBox="0 0 200 36" fill="none" preserveAspectRatio="none"><path d="M0 18 C40 5 80 30 120 18 S180 8 200 18 V36 H0Z" fill="#3b82f6" opacity=".12"/><path d="M0 22 C50 10 100 32 150 20 S190 12 200 22" stroke="#3b82f6" stroke-width="2" fill="none" opacity=".4"/></svg>
-    </div>
+    </a>
 
     {{-- Media Files --}}
-    <div class="stat-card">
+    <a class="stat-card" href="{{ route('admin.module.index','media') }}">
       <div class="stat-icon" style="background:#f0fdf4">
         <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       </div>
       <div class="stat-num">{{ $stats['media'] }}</div>
       <div class="stat-label">Media files</div>
-      <a href="{{ route('admin.module.index','media') }}" class="stat-link" style="color:#22c55e">
+      <span class="stat-link" style="color:#22c55e">
         View all
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      </span>
       <svg class="stat-wave" viewBox="0 0 200 36" fill="none" preserveAspectRatio="none"><path d="M0 20 C30 8 70 30 110 16 S170 6 200 20 V36 H0Z" fill="#22c55e" opacity=".12"/><path d="M0 24 C40 12 90 32 130 18 S185 10 200 24" stroke="#22c55e" stroke-width="2" fill="none" opacity=".4"/></svg>
-    </div>
+    </a>
 
     {{-- Active Banners --}}
-    <div class="stat-card">
+    <a class="stat-card" href="{{ route('admin.module.index','banners') }}">
       <div class="stat-icon" style="background:#fefce8">
         <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
       </div>
       <div class="stat-num">{{ $stats['banners'] }}</div>
       <div class="stat-label">Active banners</div>
-      <a href="{{ route('admin.module.index','banners') }}" class="stat-link" style="color:#f59e0b">
+      <span class="stat-link" style="color:#f59e0b">
         View all
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      </span>
       <svg class="stat-wave" viewBox="0 0 200 36" fill="none" preserveAspectRatio="none"><path d="M0 16 C50 4 100 28 140 14 S190 8 200 16 V36 H0Z" fill="#f59e0b" opacity=".12"/><path d="M0 20 C60 8 110 30 155 16 S192 10 200 20" stroke="#f59e0b" stroke-width="2" fill="none" opacity=".4"/></svg>
-    </div>
+    </a>
 
     {{-- Gallery Images --}}
-    <div class="stat-card">
+    <a class="stat-card" href="{{ route('admin.module.index','gallery') }}">
       <div class="stat-icon" style="background:#fdf4ff">
         <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       </div>
       <div class="stat-num">{{ $stats['gallery'] }}</div>
       <div class="stat-label">Gallery images</div>
-      <a href="{{ route('admin.module.index','gallery') }}" class="stat-link" style="color:#a855f7">
+      <span class="stat-link" style="color:#a855f7">
         View all
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      </span>
       <svg class="stat-wave" viewBox="0 0 200 36" fill="none" preserveAspectRatio="none"><path d="M0 22 C35 10 75 32 115 18 S175 8 200 22 V36 H0Z" fill="#a855f7" opacity=".12"/><path d="M0 26 C45 14 85 34 125 20 S180 10 200 26" stroke="#a855f7" stroke-width="2" fill="none" opacity=".4"/></svg>
-    </div>
+    </a>
 
     {{-- Testimonials --}}
-    <div class="stat-card">
+    <a class="stat-card" href="{{ route('admin.module.index','testimonials') }}">
       <div class="stat-icon" style="background:#fff1f2">
         <svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
       </div>
       <div class="stat-num">{{ $stats['testimonials'] }}</div>
       <div class="stat-label">Testimonials</div>
-      <a href="{{ route('admin.module.index','testimonials') }}" class="stat-link" style="color:#f43f5e">
+      <span class="stat-link" style="color:#f43f5e">
         View all
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      </span>
       <svg class="stat-wave" viewBox="0 0 200 36" fill="none" preserveAspectRatio="none"><path d="M0 18 C45 6 85 28 125 14 S185 6 200 18 V36 H0Z" fill="#f43f5e" opacity=".12"/><path d="M0 22 C50 10 90 30 130 16 S188 8 200 22" stroke="#f43f5e" stroke-width="2" fill="none" opacity=".4"/></svg>
-    </div>
+    </a>
   </div>
 
   {{-- ── Bottom Two Columns ── --}}
