@@ -85,6 +85,9 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         Browse Media Library
       </button>
+      <input id="upload-logo_media_id" type="file" accept="image/jpeg,image/png,image/webp" data-upload-url="{{ route('admin.media.upload') }}" style="display:none" onchange="uploadMediaForPicker('logo_media_id', this)">
+      <button id="upload-button-logo_media_id" type="button" class="btn btn--soft" style="font-size:13px;margin-bottom:10px" onclick="document.getElementById('upload-logo_media_id').click()">Upload image</button>
+      <span id="upload-status-logo_media_id" role="status" style="margin-left:8px;color:#6b8086;font-size:12px"></span>
 
       <div id="pgrid-logo_media_id" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:300px;overflow-y:auto">
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">
@@ -114,7 +117,7 @@
           @endforeach
         </div>
       </div>
-      <small style="color:#94a3b8;display:block;margin-top:6px">Upload your logo in <a href="{{ route('admin.module.index','media') }}" style="color:#6366f1">Media Library</a> first, then select it here.</small>
+      <small style="color:#94a3b8;display:block;margin-top:6px">Upload an image here or choose one from the Media Library.</small>
     </div>
 
     {{-- ── CONTACT ── --}}
@@ -167,7 +170,30 @@
     document.getElementById(f).value=id;
     var p=document.getElementById('pprev-'+f);
     if(id){
-      p.innerHTML='<img class="admin-image-preview-trigger" data-admin-image-preview src="'+url+'" style="width:72px;height:56px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 72px;background:#fff;padding:4px" alt="Selected image" role="button" tabindex="0" aria-label="Preview selected image"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+name+'</div><div style="font-size:11px;color:#94a3b8">'+mime+'</div></div><button type="button" onclick="clearPick(\''+f+'\')" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0 4px">×</button>';
+      var image=document.createElement('img');
+      image.className='admin-image-preview-trigger';
+      image.setAttribute('data-admin-image-preview','');
+      image.src=url;
+      image.alt='Selected image';
+      image.setAttribute('role','button');
+      image.tabIndex=0;
+      image.setAttribute('aria-label','Preview selected image');
+      image.style.cssText='width:72px;height:56px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 72px;background:#fff;padding:4px';
+      var details=document.createElement('div');
+      details.style.cssText='flex:1;min-width:0';
+      var title=document.createElement('div');
+      title.style.cssText='font-weight:600;font-size:13px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      title.textContent=name;
+      var type=document.createElement('div');
+      type.style.cssText='font-size:11px;color:#94a3b8';
+      type.textContent=mime;
+      details.append(title,type);
+      var clear=document.createElement('button');
+      clear.type='button';
+      clear.style.cssText='margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0 4px';
+      clear.textContent='×';
+      clear.addEventListener('click',function(){clearPick(f);});
+      p.replaceChildren(image,details,clear);
     } else {
       p.innerHTML='<div style="width:72px;height:56px;border-radius:8px;border:2px dashed #c7d2fe;background:#eff0ff;display:grid;place-items:center;flex:0 0 72px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><span style="color:#94a3b8;font-size:13px">No logo selected</span>';
     }

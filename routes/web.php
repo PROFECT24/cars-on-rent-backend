@@ -30,6 +30,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('/media/upload', [CrudController::class, 'uploadMedia'])->name('media.upload');
         Route::get('/{module}', [ModuleController::class, 'index'])->whereIn('module', ['pages','sections','blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','navigation','users'])->name('module.index');
         Route::get('/{module}/create', [CrudController::class, 'create'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.create');
         Route::post('/{module}', [CrudController::class, 'store'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.store');

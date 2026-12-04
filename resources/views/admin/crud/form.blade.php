@@ -75,6 +75,9 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               {{ $module === 'packages' ? 'Browse Main Image' : 'Browse Images' }}
             </button>
+            <input id="upload-{{ $field }}" type="file" accept="image/jpeg,image/png,image/webp" data-upload-url="{{ route('admin.media.upload') }}" style="display:none" onchange="uploadMediaForPicker('{{ $field }}', this)">
+            <button id="upload-button-{{ $field }}" type="button" class="btn btn--soft" style="font-size:13px;margin-bottom:10px" onclick="document.getElementById('upload-{{ $field }}').click()">Upload image</button>
+            <span id="upload-status-{{ $field }}" role="status" style="margin-left:8px;color:#6b8086;font-size:12px"></span>
 
             <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">
@@ -128,6 +131,9 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
               Browse Gallery Images
             </button>
+            <input id="upload-{{ $field }}" type="file" accept="image/jpeg,image/png,image/webp" data-upload-url="{{ route('admin.media.upload') }}" style="display:none" onchange="uploadMediaForPicker('{{ $field }}', this)">
+            <button id="upload-button-{{ $field }}" type="button" class="btn btn--soft" style="font-size:13px;margin:10px 0" onclick="document.getElementById('upload-{{ $field }}').click()">Upload image</button>
+            <span id="upload-status-{{ $field }}" role="status" style="margin-left:8px;color:#6b8086;font-size:12px"></span>
 
             <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
               <div class="package-gallery-grid">
@@ -168,7 +174,7 @@
           @endif
 
           @if($module === 'banners' && $field === 'placement')
-            <small style="display:block;color:#6b8086;margin-top:6px">Choose Blog to use this as the /blog hero. Set its eyebrow, title, description, and select a background image. Upload new images in Media Library first.</small>
+            <small style="display:block;color:#6b8086;margin-top:6px">Choose Blog to use this as the /blog hero. Set its eyebrow, title, description, and select a background image.</small>
           @endif
           @if($module === 'packages' && $field === 'inclusions')
             <small style="display:block;color:#6b8086;margin-top:6px">Enter one inclusion per line, for example: Private vehicle (SUV / Tempo), Driver &amp; fuel, Inner line permits.</small>
@@ -241,10 +247,31 @@
     document.getElementById(f).value=id;
     var p=document.getElementById('pprev-'+f);
     if(id){
-      p.innerHTML='<img class="admin-image-preview-trigger" data-admin-image-preview role="button" tabindex="0" aria-label="Preview selected image" src="'+url+'" style="width:72px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 72px" alt="">'
-        +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+name+'</div>'
-        +'<div style="font-size:11px;color:#94a3b8">'+mime+'</div></div>'
-        +'<button type="button" onclick="clearPick(\''+f+'\')" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0 4px" title="Clear">\u00d7</button>';
+      var image=document.createElement('img');
+      image.className='admin-image-preview-trigger';
+      image.setAttribute('data-admin-image-preview','');
+      image.setAttribute('role','button');
+      image.tabIndex=0;
+      image.setAttribute('aria-label','Preview selected image');
+      image.src=url;
+      image.alt='';
+      image.style.cssText='width:72px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;flex:0 0 72px';
+      var details=document.createElement('div');
+      details.style.cssText='flex:1;min-width:0';
+      var title=document.createElement('div');
+      title.style.cssText='font-weight:600;font-size:13px;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      title.textContent=name;
+      var type=document.createElement('div');
+      type.style.cssText='font-size:11px;color:#94a3b8';
+      type.textContent=mime;
+      details.append(title,type);
+      var clear=document.createElement('button');
+      clear.type='button';
+      clear.style.cssText='margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:0 4px';
+      clear.title='Clear';
+      clear.textContent='\u00d7';
+      clear.addEventListener('click',function(){clearPick(f);});
+      p.replaceChildren(image,details,clear);
     } else {
       p.innerHTML='<div style="width:72px;height:56px;border-radius:8px;border:2px dashed #c7d2fe;background:#eff0ff;display:grid;place-items:center;flex:0 0 72px">'
         +'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'

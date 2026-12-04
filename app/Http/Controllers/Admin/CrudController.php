@@ -64,6 +64,22 @@ class CrudController extends Controller
         return redirect()->route('admin.module.index', $module)->with('status', $definition['label'].' updated.');
     }
 
+    public function uploadMedia(Request $request)
+    {
+        $data = $request->validate([
+            'upload' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+        $media = Media::create($this->mediaData($request, $data));
+        $this->clearPublicCache();
+
+        return response()->json([
+            'id' => $media->id,
+            'url' => $media->url(),
+            'original_name' => $media->original_name,
+            'mime_type' => $media->mime_type,
+        ], 201);
+    }
+
     public function destroy(Request $request, string $module, int $id)
     {
         [, $model] = $this->definition($request, $module);
@@ -103,7 +119,8 @@ class CrudController extends Controller
                 $type === 'boolean' => ['nullable','boolean'],
                 $type === 'datetime-local' => ['nullable','date'],
                 str_starts_with($type, 'select:') => ['required','string','in:'.substr($type, 7)],
-                $type === 'media' => ['nullable','integer'],
+                $module === 'blog' && $field === 'body' => ['nullable','string'],
+                $type === 'media' => ['nullable','integer','exists:media,id'],
                 default => ['nullable','string','max:'.($type === 'textarea' ? 50000 : 255)],
             };
         }

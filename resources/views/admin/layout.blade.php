@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 @php
   $adminDocumentTitle = match (request()->segment(2)) {
     null => 'Dashboard',
@@ -445,6 +446,86 @@ textarea{min-height:105px;resize:vertical}
   });
   closeButton.addEventListener('click', close);
 })();
+</script>
+<script>
+async function uploadMediaForPicker(field, input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const status = document.getElementById('upload-status-' + field);
+  const button = document.getElementById('upload-button-' + field);
+  const formData = new FormData();
+  formData.append('upload', file);
+  status.textContent = 'Uploading image...';
+  button.disabled = true;
+
+  try {
+    const response = await fetch(input.dataset.uploadUrl, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        'Accept': 'application/json'
+      },
+      body: formData
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      const validationMessage = result.errors && result.errors.upload && result.errors.upload[0];
+      throw new Error(validationMessage || result.message || 'Image upload failed.');
+    }
+
+    const grid = document.getElementById('pgrid-' + field);
+    const multipleGrid = grid.querySelector('.package-gallery-grid');
+    if (multipleGrid) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'package-gallery-option';
+      option.id = 'popt-' + field + '-' + result.id;
+      option.dataset.mediaId = result.id;
+      option.dataset.mediaUrl = result.url;
+      option.dataset.mediaName = result.original_name;
+      option.setAttribute('aria-pressed', 'false');
+      option.setAttribute('aria-label', 'Toggle ' + result.original_name);
+
+      const image = document.createElement('img');
+      image.src = result.url;
+      image.alt = '';
+      const name = document.createElement('span');
+      name.className = 'package-gallery-option__name';
+      name.textContent = result.original_name;
+      const check = document.createElement('span');
+      check.className = 'package-gallery-option__check';
+      check.hidden = true;
+      check.textContent = '✓';
+      option.append(image, name, check);
+      option.addEventListener('click', () => toggleMultipleMedia(field, result.id));
+      multipleGrid.appendChild(option);
+      toggleMultipleMedia(field, result.id);
+    } else {
+      const option = document.createElement('div');
+      option.id = 'popt-' + field + '-' + result.id;
+      option.style.cssText = 'border:2px solid #e2e8f0;border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s;position:relative';
+      const image = document.createElement('img');
+      image.src = result.url;
+      image.alt = result.original_name;
+      image.style.cssText = 'width:100%;height:80px;object-fit:cover;display:block';
+      const name = document.createElement('div');
+      name.style.cssText = 'padding:3px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#374151';
+      name.textContent = result.original_name;
+      option.append(image, name);
+      option.addEventListener('click', () => pickMedia(field, result.id, result.url, result.original_name, result.mime_type));
+      grid.firstElementChild.appendChild(option);
+      pickMedia(field, result.id, result.url, result.original_name, result.mime_type);
+    }
+
+    status.textContent = 'Image uploaded and selected.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    input.value = '';
+  }
+}
 </script>
 </body>
 </html>
