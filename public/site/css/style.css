@@ -1191,12 +1191,32 @@ p:not(.eyebrow):not(.lead) { color: var(--ink-soft); }
 
 @media (max-width: 768px) {
   .container { padding-inline: 18px; }
+  .section { padding: 44px 0; }
+  .section--tight { padding: 28px 0; }
+  .section-head { margin-bottom: 26px; }
+  .section-head__sub { margin-top: 10px; font-size: .95rem; }
   .hero {
-    padding: 110px 0 38px;
+    padding: 104px 0 32px;
     min-height: auto;
-    text-align: center;
+    text-align: left;
   }
-  .hero__copy { text-align: center; margin-inline: auto; }
+  .hero__copy {
+    max-width: 520px;
+    margin: 0;
+    text-align: left;
+  }
+  .hero__title {
+    max-width: 20ch;
+    font-size: clamp(1.95rem, 8.3vw, 2.4rem);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .hero__sub {
+    max-width: 40ch;
+    margin-top: 16px;
+    font-size: .95rem;
+    line-height: 1.55;
+  }
   
   /* Remove hero section form on mobile screens */
   .quote-card { display: none !important; }
@@ -1206,9 +1226,9 @@ p:not(.eyebrow):not(.lead) { color: var(--ink-soft); }
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    justify-content: center;
+    justify-content: flex-start;
     max-width: 360px;
-    margin: 22px auto 0;
+    margin: 22px 0 0;
   }
   .hero__cta .btn {
     width: auto;
@@ -1294,7 +1314,24 @@ p:not(.eyebrow):not(.lead) { color: var(--ink-soft); }
 
   .footer__inner { grid-template-columns: 1fr; gap: 32px; }
   .field-row { grid-template-columns: 1fr; }
-  .hero__cta .btn, .cta__buttons .btn { width: 100%; }
+  .cta__buttons .btn { width: 100%; }
+  .contact { gap: 28px; }
+  .enquiry {
+    padding: 20px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+  .enquiry__title { font-size: 1.2rem; }
+  .enquiry .field-row { gap: 12px; }
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 46px;
+    padding: 11px 12px;
+    font-size: 16px;
+  }
+  .field textarea { min-height: 92px; }
+  .enquiry .btn { min-height: 48px; }
   .lightbox { grid-template-columns: 1fr; padding: 14px; }
   .lightbox__nav { position: absolute; bottom: 54px; }
   .lightbox__nav--prev { left: 20px; }
