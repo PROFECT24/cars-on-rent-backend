@@ -177,7 +177,7 @@
             <small style="display:block;color:#6b8086;margin-top:6px">Choose Blog to use this as the /blog hero. Set its eyebrow, title, description, and select a background image.</small>
           @endif
           @if($module === 'packages' && $field === 'itinerary')
-            <small style="display:block;color:#6b8086;margin-top:6px">Enter one itinerary day per line. Add a description after a pipe, for example: Day 1: Guwahati → Dirang | Pickup from Guwahati and drive via Bomdila.</small>
+            <small style="display:block;color:#6b8086;margin-top:6px">Start each day with Day N:. Add a description after a pipe, then place each description line below it. Example: Day 1: Guwahati → Dirang |<br>Pickup from Guwahati Airport.<br>Drive through beautiful landscapes.</small>
           @endif
 
           @error($field)

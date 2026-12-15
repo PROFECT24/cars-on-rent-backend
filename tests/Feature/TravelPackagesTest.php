@@ -85,13 +85,13 @@ class TravelPackagesTest extends TestCase
             'price' => '15000',
             'image_id' => $mainImage->id,
             'gallery_image_ids' => [$galleryImage->id],
-            'itinerary' => "Day 1: Guwahati → Dirang | Pickup and scenic drive\nDay 2: Dirang → Tawang | Cross Sela Pass",
+            'itinerary' => "Day 1: Guwahati → Dirang |\nPickup from Guwahati Airport / Railway Station.\nDrive towards Dirang through the beautiful landscapes.\nEvening at leisure\nDay 2: Dirang → Tawang | Cross Sela Pass",
             'is_active' => '1',
         ])->assertRedirect('/admin/packages');
 
         $package = TravelPackage::query()->firstOrFail();
         $this->assertSame([
-            'Day 1: Guwahati → Dirang | Pickup and scenic drive',
+            "Day 1: Guwahati → Dirang |\nPickup from Guwahati Airport / Railway Station.\nDrive towards Dirang through the beautiful landscapes.\nEvening at leisure",
             'Day 2: Dirang → Tawang | Cross Sela Pass',
         ], $package->itinerary);
         $this->assertSame([$galleryImage->id], $package->images()->pluck('media.id')->all());

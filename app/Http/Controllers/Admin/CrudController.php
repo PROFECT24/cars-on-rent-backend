@@ -133,11 +133,34 @@ class CrudController extends Controller
         foreach (self::MAP[$module]['fields'] as $field=>$type) if ($type === 'boolean') $data[$field] = array_key_exists($field, $data);
         if ($module === 'packages') {
             unset($data['gallery_image_ids']);
-            $data['itinerary'] = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $data['itinerary'] ?? '') ?: [])));
+            $data['itinerary'] = $this->parseItinerary($data['itinerary'] ?? '');
         }
         if (in_array($module, ['blog'], true)) { $data['slug'] = Str::slug($data['slug'] ?: $data['title']); if (($data['status'] ?? '') === 'published' && empty($data['published_at'])) $data['published_at'] = now(); }
         if ($module === 'users') { if (empty($data['password'])) unset($data['password']); else $data['password'] = Hash::make($data['password']); }
         return $data;
+    }
+
+    private function parseItinerary(string $itinerary): array
+    {
+        $entries = [];
+        $current = null;
+
+        foreach (preg_split('/\r\n|\r|\n/', trim($itinerary)) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+
+            if (preg_match('/^Day\s+\d+\s*:/i', $line)) {
+                if ($current !== null) $entries[] = $current;
+                $current = $line;
+            } elseif ($current !== null) {
+                $current .= "\n".$line;
+            } else {
+                $current = $line;
+            }
+        }
+
+        if ($current !== null) $entries[] = $current;
+        return $entries;
     }
 
     private function mediaData(Request $request, array $data, ?Media $media = null): array
