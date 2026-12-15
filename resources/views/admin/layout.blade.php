@@ -221,6 +221,11 @@ label{display:block;font-weight:600;font-size:13px;margin:0 0 7px;color:#374151}
 input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:9px;box-sizing:border-box;background:#fff;font:inherit;font-size:13.5px;color:var(--text);transition:border-color .18s,box-shadow .18s;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
 textarea{min-height:105px;resize:vertical}
+.upload-progress{display:flex;align-items:center;gap:10px;margin:8px 0 12px;max-width:420px}
+.upload-progress[hidden]{display:none}
+.upload-progress__track{height:8px;flex:1;overflow:hidden;border-radius:999px;background:#e2e8f0}
+.upload-progress__bar{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .12s}
+.upload-progress__percent{min-width:38px;color:#64748b;font-size:12px;text-align:right}
 
 /* ── Toggle ────────────────────────────────────────────── */
 .toggle-wrap{display:inline-flex;align-items:center;gap:12px;cursor:pointer;user-select:none;font-weight:400;padding:10px 0;margin:0}
@@ -455,25 +460,45 @@ async function uploadMediaForPicker(field, input) {
 
   const status = document.getElementById('upload-status-' + field);
   const button = document.getElementById('upload-button-' + field);
+  const progress = document.getElementById('upload-progress-' + field);
+  const progressBar = document.getElementById('upload-progress-bar-' + field);
+  const progressPercent = document.getElementById('upload-progress-percent-' + field);
+  const progressTrack = progress?.querySelector('[role="progressbar"]');
   const formData = new FormData();
   formData.append('upload', file);
   status.textContent = 'Uploading image...';
   button.disabled = true;
+  if (progress) progress.hidden = false;
+  if (progressBar) progressBar.style.width = '0%';
+  if (progressPercent) progressPercent.textContent = '0%';
+  if (progressTrack) progressTrack.setAttribute('aria-valuenow', '0');
 
   try {
-    const response = await fetch(input.dataset.uploadUrl, {
-      method: 'POST',
-      headers: {
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-        'Accept': 'application/json'
-      },
-      body: formData
+    const result = await new Promise((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open('POST', input.dataset.uploadUrl);
+      request.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]').content);
+      request.setRequestHeader('Accept', 'application/json');
+      request.upload.addEventListener('progress', event => {
+        if (!event.lengthComputable) return;
+        const percent = Math.round((event.loaded / event.total) * 100);
+        if (progressBar) progressBar.style.width = percent + '%';
+        if (progressPercent) progressPercent.textContent = percent + '%';
+        if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(percent));
+      });
+      request.addEventListener('load', () => {
+        let response;
+        try { response = JSON.parse(request.responseText); }
+        catch (_) { reject(new Error('The server returned an invalid response.')); return; }
+        if (request.status >= 200 && request.status < 300) resolve(response);
+        else {
+          const validationMessage = response.errors && response.errors.upload && response.errors.upload[0];
+          reject(new Error(validationMessage || response.message || 'Image upload failed.'));
+        }
+      });
+      request.addEventListener('error', () => reject(new Error('Image upload failed.')));
+      request.send(formData);
     });
-    const result = await response.json();
-    if (!response.ok) {
-      const validationMessage = result.errors && result.errors.upload && result.errors.upload[0];
-      throw new Error(validationMessage || result.message || 'Image upload failed.');
-    }
 
     const grid = document.getElementById('pgrid-' + field);
     const multipleGrid = grid.querySelector('.package-gallery-grid');
@@ -520,6 +545,9 @@ async function uploadMediaForPicker(field, input) {
     }
 
     status.textContent = 'Image uploaded and selected.';
+    if (progressBar) progressBar.style.width = '100%';
+    if (progressPercent) progressPercent.textContent = '100%';
+    if (progressTrack) progressTrack.setAttribute('aria-valuenow', '100');
   } catch (error) {
     status.textContent = error.message;
   } finally {

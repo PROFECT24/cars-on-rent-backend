@@ -88,6 +88,12 @@
       <input id="upload-logo_media_id" type="file" accept="image/jpeg,image/png,image/webp" data-upload-url="{{ route('admin.media.upload') }}" style="display:none" onchange="uploadMediaForPicker('logo_media_id', this)">
       <button id="upload-button-logo_media_id" type="button" class="btn btn--soft" style="font-size:13px;margin-bottom:10px" onclick="document.getElementById('upload-logo_media_id').click()">Upload image</button>
       <span id="upload-status-logo_media_id" role="status" style="margin-left:8px;color:#6b8086;font-size:12px"></span>
+      <div id="upload-progress-logo_media_id" class="upload-progress" hidden>
+        <div class="upload-progress__track" role="progressbar" aria-label="Image upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="upload-progress-bar-logo_media_id" class="upload-progress__bar"></div>
+        </div>
+        <span id="upload-progress-percent-logo_media_id" class="upload-progress__percent">0%</span>
+      </div>
 
       <div id="pgrid-logo_media_id" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:300px;overflow-y:auto">
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">

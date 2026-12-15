@@ -32,7 +32,10 @@ class TravelPackagesTest extends TestCase
             'duration' => '5 Days / 4 Nights',
             'group_size' => '2-6 People',
             'vehicle' => 'SUV / Tempo',
-            'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
+            'itinerary' => [
+                'Day 1: Guwahati → Dirang | Pickup and scenic drive',
+                'Day 2: Dirang → Tawang | Cross Sela Pass',
+            ],
             'is_active' => true,
         ]);
         TravelPackage::create([
@@ -62,7 +65,10 @@ class TravelPackagesTest extends TestCase
             'description' => 'A scenic trip.',
             'price' => '15000',
             'image_id' => $mainImage->id,
-            'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
+            'itinerary' => [
+                'Day 1: Guwahati → Dirang | Pickup and scenic drive',
+                'Day 2: Dirang → Tawang | Cross Sela Pass',
+            ],
         ]);
         $package->images()->attach($galleryImage->id);
 
@@ -107,7 +113,10 @@ class TravelPackagesTest extends TestCase
             'description' => 'A scenic trip.',
             'price' => '15000',
             'image_id' => $mainImage->id,
-            'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
+            'itinerary' => [
+                'Day 1: Guwahati → Dirang | Pickup and scenic drive',
+                'Day 2: Dirang → Tawang | Cross Sela Pass',
+            ],
         ]);
         $package->images()->attach($galleryImage->id);
 
@@ -119,13 +128,19 @@ class TravelPackagesTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Browse Gallery Images'));
         $response
             ->assertSee('Day 1: Guwahati → Dirang | Pickup and scenic drive', false)
+            ->assertSee("Day 1: Guwahati → Dirang | Pickup and scenic drive\n\nDay 2: Dirang → Tawang | Cross Sela Pass", false)
             ->assertSee('name="gallery_image_ids[]" value="'.$galleryImage->id.'"', false)
             ->assertSee('class="package-gallery-option is-selected"', false);
 
         $createHtml = $this->get('/admin/packages/create')->assertOk()->getContent();
         $this->assertSame(1, substr_count($createHtml, 'Browse Main Image'));
         $this->assertSame(1, substr_count($createHtml, 'Browse Gallery Images'));
+        $this->assertStringContainsString('role="progressbar"', $createHtml);
+        $this->assertStringContainsString('upload-progress-bar-image_id', $createHtml);
+        $this->assertStringContainsString('upload-progress-bar-gallery_image_ids', $createHtml);
         $this->assertStringNotContainsString('name="inclusions"', $createHtml);
+        $this->assertStringContainsString('class="package-itinerary-textarea"', $createHtml);
+        $this->assertStringContainsString('rows="18"', $createHtml);
     }
 
 }

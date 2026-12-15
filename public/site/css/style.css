@@ -537,8 +537,13 @@ p:not(.eyebrow):not(.lead) { color: var(--ink-soft); }
   .package-modal__meta { gap: 9px 14px; }
   .package-modal__itinerary ol { grid-template-columns: 1fr; gap: 9px 10px; }
   .package-modal__inclusions ul { gap: 9px 10px; }
-  .package-modal__price strong { font-size: 1.35rem; }
-  .package-card__cta--primary { padding: 11px 14px; }
+  .package-modal__price { align-items: flex-end; gap: 8px; }
+  .package-modal__price div { flex-wrap: wrap; align-items: baseline; gap: 2px 3px; }
+  .package-modal__price div span { flex-basis: 100%; font-size: .68rem; line-height: 1.2; white-space: nowrap; }
+  .package-modal__price strong { font-size: 1.15rem; white-space: nowrap; }
+  .package-modal__price small { font-size: .62rem; white-space: nowrap; }
+  .package-card__cta--primary { min-width: 112px; min-height: 38px; margin-bottom: 0; padding: 9px 12px; font-size: .76rem; }
+  .package-card__cta--primary svg { left: 12px; width: 14px; height: 14px; }
   .package-modal__footer { padding: 12px 16px; font-size: .78rem; }
 }
 .vcard__tag {

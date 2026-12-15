@@ -31,9 +31,10 @@
           @if($type === 'textarea')
             @php
               $textareaValue = old($field, $record->{$field} ?? '');
-              $textareaValue = is_array($textareaValue) ? implode("\n", $textareaValue) : $textareaValue;
+              $textareaValue = is_array($textareaValue) ? implode("\n\n", $textareaValue) : $textareaValue;
             @endphp
-            <textarea id="{{ $field }}" name="{{ $field }}">{{ $textareaValue }}</textarea>
+            <textarea id="{{ $field }}" name="{{ $field }}"
+                      @if($module === 'packages' && $field === 'itinerary') rows="18" class="package-itinerary-textarea" @endif>{{ $textareaValue }}</textarea>
 
           @elseif($type === 'richtext')
             <textarea class="ckeditor-richtext" id="{{ $field }}" name="{{ $field }}">{{ old($field, $record->{$field} ?? '') }}</textarea>
@@ -78,6 +79,12 @@
             <input id="upload-{{ $field }}" type="file" accept="image/jpeg,image/png,image/webp" data-upload-url="{{ route('admin.media.upload') }}" style="display:none" onchange="uploadMediaForPicker('{{ $field }}', this)">
             <button id="upload-button-{{ $field }}" type="button" class="btn btn--soft" style="font-size:13px;margin-bottom:10px" onclick="document.getElementById('upload-{{ $field }}').click()">Upload image</button>
             <span id="upload-status-{{ $field }}" role="status" style="margin-left:8px;color:#6b8086;font-size:12px"></span>
+            <div id="upload-progress-{{ $field }}" class="upload-progress" hidden>
+              <div class="upload-progress__track" role="progressbar" aria-label="Image upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="upload-progress-bar-{{ $field }}" class="upload-progress__bar"></div>
+              </div>
+              <span id="upload-progress-percent-{{ $field }}" class="upload-progress__percent">0%</span>
+            </div>
 
             <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px">
@@ -134,6 +141,12 @@
             <input id="upload-{{ $field }}" type="file" accept="image/jpeg,image/png,image/webp" data-upload-url="{{ route('admin.media.upload') }}" style="display:none" onchange="uploadMediaForPicker('{{ $field }}', this)">
             <button id="upload-button-{{ $field }}" type="button" class="btn btn--soft" style="font-size:13px;margin:10px 0" onclick="document.getElementById('upload-{{ $field }}').click()">Upload image</button>
             <span id="upload-status-{{ $field }}" role="status" style="margin-left:8px;color:#6b8086;font-size:12px"></span>
+            <div id="upload-progress-{{ $field }}" class="upload-progress" hidden>
+              <div class="upload-progress__track" role="progressbar" aria-label="Image upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="upload-progress-bar-{{ $field }}" class="upload-progress__bar"></div>
+              </div>
+              <span id="upload-progress-percent-{{ $field }}" class="upload-progress__percent">0%</span>
+            </div>
 
             <div id="pgrid-{{ $field }}" style="display:none;border:1.5px solid #e2e8f0;border-radius:12px;padding:14px;background:#fafbff;max-height:320px;overflow-y:auto">
               <div class="package-gallery-grid">
@@ -203,6 +216,7 @@
       .ck-editor, .ck-editor__editable { width: 100%; }
       .ck-editor__editable_inline { min-height: 360px; }
       .package-gallery-selected { display:flex; flex-wrap:wrap; gap:10px; min-height:78px; padding:10px; border:1.5px solid #e2e8f0; border-radius:12px; background:#fafbff; }
+      .package-itinerary-textarea { min-height:460px; padding:14px; line-height:1.65; white-space:pre-wrap; }
       .package-gallery-selected__item { position:relative; width:100px; overflow:hidden; border:1px solid #e2e8f0; border-radius:9px; background:#fff; }
       .package-gallery-selected__item img { display:block; width:100%; height:68px; object-fit:cover; }
       .package-gallery-selected__item span { display:block; padding:4px 20px 4px 6px; overflow:hidden; color:#374151; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
