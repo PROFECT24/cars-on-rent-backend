@@ -32,6 +32,7 @@ class TravelPackagesTest extends TestCase
             'duration' => '5 Days / 4 Nights',
             'group_size' => '2-6 People',
             'vehicle' => 'SUV / Tempo',
+            'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
             'is_active' => true,
         ]);
         TravelPackage::create([
@@ -62,12 +63,14 @@ class TravelPackagesTest extends TestCase
             'price' => '15000',
             'image_id' => $mainImage->id,
             'inclusions' => ['Private vehicle', 'Driver & fuel'],
+            'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
         ]);
         $package->images()->attach($galleryImage->id);
 
         $this->getJson('/cms-content')
             ->assertOk()
             ->assertJsonPath('packages.0.inclusions.0', 'Private vehicle')
+            ->assertJsonPath('packages.0.itinerary.0', 'Day 1: Guwahati → Dirang | Pickup and scenic drive')
             ->assertJsonPath('packages.0.images.0.id', $galleryImage->id)
             ->assertJsonPath('packages.0.image.id', $mainImage->id);
     }
@@ -85,11 +88,16 @@ class TravelPackagesTest extends TestCase
             'image_id' => $mainImage->id,
             'gallery_image_ids' => [$galleryImage->id],
             'inclusions' => "Private vehicle\nDriver & fuel",
+            'itinerary' => "Day 1: Guwahati → Dirang | Pickup and scenic drive\nDay 2: Dirang → Tawang | Cross Sela Pass",
             'is_active' => '1',
         ])->assertRedirect('/admin/packages');
 
         $package = TravelPackage::query()->firstOrFail();
         $this->assertSame(['Private vehicle', 'Driver & fuel'], $package->inclusions);
+        $this->assertSame([
+            'Day 1: Guwahati → Dirang | Pickup and scenic drive',
+            'Day 2: Dirang → Tawang | Cross Sela Pass',
+        ], $package->itinerary);
         $this->assertSame([$galleryImage->id], $package->images()->pluck('media.id')->all());
     }
 
@@ -104,6 +112,7 @@ class TravelPackagesTest extends TestCase
             'price' => '15000',
             'image_id' => $mainImage->id,
             'inclusions' => ['Private vehicle', 'Driver & fuel'],
+            'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
         ]);
         $package->images()->attach($galleryImage->id);
 
@@ -116,6 +125,7 @@ class TravelPackagesTest extends TestCase
         $response
             ->assertSee('Private vehicle', false)
             ->assertSee('Driver &amp; fuel', false)
+            ->assertSee('Day 1: Guwahati → Dirang | Pickup and scenic drive', false)
             ->assertSee('name="gallery_image_ids[]" value="'.$galleryImage->id.'"', false)
             ->assertSee('class="package-gallery-option is-selected"', false);
 

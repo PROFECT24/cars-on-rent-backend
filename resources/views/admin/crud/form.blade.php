@@ -179,6 +179,9 @@
           @if($module === 'packages' && $field === 'inclusions')
             <small style="display:block;color:#6b8086;margin-top:6px">Enter one inclusion per line, for example: Private vehicle (SUV / Tempo), Driver &amp; fuel, Inner line permits.</small>
           @endif
+          @if($module === 'packages' && $field === 'itinerary')
+            <small style="display:block;color:#6b8086;margin-top:6px">Enter one itinerary day per line. Add a description after a pipe, for example: Day 1: Guwahati → Dirang | Pickup from Guwahati and drive via Bomdila.</small>
+          @endif
 
           @error($field)
             <div style="color:#b42318;font-size:12px;margin-top:5px">{{ $message }}</div>
