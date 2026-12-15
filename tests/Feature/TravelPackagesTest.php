@@ -52,7 +52,7 @@ class TravelPackagesTest extends TestCase
             ->assertJsonPath('packages.1.title', 'Earlier Package');
     }
 
-    public function test_cms_content_includes_package_inclusions_and_gallery_images(): void
+    public function test_cms_content_includes_package_itinerary_and_gallery_images(): void
     {
         Page::create(['title' => 'Home', 'slug' => 'home', 'status' => 'published']);
         $mainImage = Media::create(['path' => 'packages/main.jpg', 'original_name' => 'main.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
@@ -62,20 +62,18 @@ class TravelPackagesTest extends TestCase
             'description' => 'A scenic trip.',
             'price' => '15000',
             'image_id' => $mainImage->id,
-            'inclusions' => ['Private vehicle', 'Driver & fuel'],
             'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
         ]);
         $package->images()->attach($galleryImage->id);
 
         $this->getJson('/cms-content')
             ->assertOk()
-            ->assertJsonPath('packages.0.inclusions.0', 'Private vehicle')
             ->assertJsonPath('packages.0.itinerary.0', 'Day 1: Guwahati → Dirang | Pickup and scenic drive')
             ->assertJsonPath('packages.0.images.0.id', $galleryImage->id)
             ->assertJsonPath('packages.0.image.id', $mainImage->id);
     }
 
-    public function test_admin_can_save_package_inclusions_and_gallery_images(): void
+    public function test_admin_can_save_package_itinerary_and_gallery_images(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
         $mainImage = Media::create(['path' => 'packages/main.jpg', 'original_name' => 'main.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
@@ -87,13 +85,11 @@ class TravelPackagesTest extends TestCase
             'price' => '15000',
             'image_id' => $mainImage->id,
             'gallery_image_ids' => [$galleryImage->id],
-            'inclusions' => "Private vehicle\nDriver & fuel",
             'itinerary' => "Day 1: Guwahati → Dirang | Pickup and scenic drive\nDay 2: Dirang → Tawang | Cross Sela Pass",
             'is_active' => '1',
         ])->assertRedirect('/admin/packages');
 
         $package = TravelPackage::query()->firstOrFail();
-        $this->assertSame(['Private vehicle', 'Driver & fuel'], $package->inclusions);
         $this->assertSame([
             'Day 1: Guwahati → Dirang | Pickup and scenic drive',
             'Day 2: Dirang → Tawang | Cross Sela Pass',
@@ -101,7 +97,7 @@ class TravelPackagesTest extends TestCase
         $this->assertSame([$galleryImage->id], $package->images()->pluck('media.id')->all());
     }
 
-    public function test_package_edit_form_renders_array_inclusions_and_selected_gallery_previews(): void
+    public function test_package_edit_form_renders_array_itinerary_and_selected_gallery_previews(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
         $mainImage = Media::create(['path' => 'packages/main.jpg', 'original_name' => 'main.jpg', 'mime_type' => 'image/jpeg', 'size' => 100]);
@@ -111,7 +107,6 @@ class TravelPackagesTest extends TestCase
             'description' => 'A scenic trip.',
             'price' => '15000',
             'image_id' => $mainImage->id,
-            'inclusions' => ['Private vehicle', 'Driver & fuel'],
             'itinerary' => ['Day 1: Guwahati → Dirang | Pickup and scenic drive'],
         ]);
         $package->images()->attach($galleryImage->id);
@@ -123,8 +118,6 @@ class TravelPackagesTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Browse Main Image'));
         $this->assertSame(1, substr_count($html, 'Browse Gallery Images'));
         $response
-            ->assertSee('Private vehicle', false)
-            ->assertSee('Driver &amp; fuel', false)
             ->assertSee('Day 1: Guwahati → Dirang | Pickup and scenic drive', false)
             ->assertSee('name="gallery_image_ids[]" value="'.$galleryImage->id.'"', false)
             ->assertSee('class="package-gallery-option is-selected"', false);
@@ -132,5 +125,7 @@ class TravelPackagesTest extends TestCase
         $createHtml = $this->get('/admin/packages/create')->assertOk()->getContent();
         $this->assertSame(1, substr_count($createHtml, 'Browse Main Image'));
         $this->assertSame(1, substr_count($createHtml, 'Browse Gallery Images'));
+        $this->assertStringNotContainsString('name="inclusions"', $createHtml);
     }
+
 }

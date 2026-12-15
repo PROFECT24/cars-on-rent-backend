@@ -11,11 +11,11 @@ class TravelPackage extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['title', 'description', 'itinerary', 'price', 'image_id', 'badge', 'region', 'duration', 'group_size', 'vehicle', 'inclusions', 'is_active'];
+    protected $fillable = ['title', 'description', 'itinerary', 'price', 'image_id', 'badge', 'region', 'duration', 'group_size', 'vehicle', 'is_active'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'inclusions' => 'array', 'itinerary' => 'array'];
+        return ['is_active' => 'boolean', 'itinerary' => 'array'];
     }
 
     public function image(): BelongsTo

@@ -249,7 +249,6 @@
         .map(url)
         .filter((source, index, sources) => source && sources.indexOf(source) === index);
       imageIndex = 0;
-      const inclusions = Array.isArray(item.inclusions) ? item.inclusions.filter(Boolean) : [];
       const itinerary = Array.isArray(item.itinerary) ? item.itinerary.filter(Boolean) : [];
       const badge = item.badge || 'TRAVEL PACKAGE';
       const trustMarkup = `<div class="package-modal__trust"><span class="package-modal__trust-icon">${svg('shield')}</span><div><strong>Trusted &amp; Safe Travel</strong><p>Verified stays, local guides and 24/7 support for a worry-free journey.</p></div></div>`;
@@ -271,12 +270,12 @@
              <ol>${itinerary.map((value, index) => {
                const [title, ...descriptionParts] = String(value).split('|');
                const description = descriptionParts.join('|').trim();
-               return `<li class="${index >= 6 ? 'package-modal__itinerary-extra' : ''}">
+               return `<li class="${index >= 1 ? 'package-modal__itinerary-extra' : ''}">
                  <span class="package-modal__itinerary-check">${svg('check')}</span>
                  <div><strong>${esc(title.trim())}</strong>${description ? `<p>${esc(description)}</p>` : ''}</div>
                </li>`;
              }).join('')}</ol>
-             ${itinerary.length > 6 ? `<button class="package-modal__itinerary-toggle" type="button" aria-expanded="false">Show more ${svg('chevron')}</button>` : ''}
+             ${itinerary.length > 1 ? `<button class="package-modal__itinerary-toggle" type="button" aria-expanded="false">Show more ${svg('chevron')}</button>` : ''}
            </section>`
         : '';
       const inclusionIcons = `<div class="package-modal__inclusion-icons" aria-label="Package inclusion categories">
@@ -296,7 +295,7 @@
             ${item.duration ? `<span>${svg('calendar')}${esc(item.duration)}</span>` : ''}
           </div>
           ${itineraryMarkup}
-          ${inclusions.length ? `<section class="package-modal__inclusions"><h3>Package Inclusions</h3>${inclusionIcons}<ul>${inclusions.map(value => `<li>${svg('check')}${esc(value)}</li>`).join('')}</ul></section>` : ''}
+          <section class="package-modal__inclusions">${inclusionIcons}</section>
           <div class="package-modal__price">
             <div><span>Starting From</span><strong>${esc(displayPrice)}</strong><small>/ per person</small></div>
             <a class="package-card__cta package-card__cta--primary" href="${phone ? `tel:${esc(phone)}` : '#contact'}">${svg('phone')}<span>Call Now</span></a>
@@ -333,6 +332,7 @@
         const expanded = itineraryToggle.getAttribute('aria-expanded') === 'true';
         itineraryToggle.setAttribute('aria-expanded', String(!expanded));
         itineraryToggle.innerHTML = `${expanded ? 'Show more' : 'Show less'} ${svg('chevron')}`;
+        itineraryToggle.closest('.package-modal__itinerary')?.classList.toggle('is-expanded', !expanded);
         content.querySelectorAll('.package-modal__itinerary-extra').forEach(item => item.classList.toggle('is-visible', !expanded));
       }
     });
