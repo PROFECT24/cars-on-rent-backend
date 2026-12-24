@@ -20,12 +20,12 @@ class ReferenceSiteController extends Controller
     public function home(): Response
     {
         $html = file_get_contents(resource_path('site/reference-home.html'));
+        $html = str_replace(['css/style.css', 'js/script.js', 'images/'], ['/site/css/style.css?v=20261215-mobile-price-align', '/site/reference.js?v=20261121-gallery-modal-click', '/site/images/'], $html);
         $footer = view('site.partials.footer', [
             'settings' => WebsiteSetting::query()->pluck('value', 'key')->all(),
             'menu' => NavigationMenu::query()->with('items.children')->where('location', 'header')->first(),
         ])->render();
         $html = preg_replace('/<footer class="footer">.*?<\/footer>/s', $footer, $html, 1);
-        $html = str_replace(['css/style.css', 'js/script.js', 'images/'], ['/site/css/style.css?v=20261215-mobile-price-align', '/site/reference.js?v=20261121-gallery-modal-click', '/site/images/'], $html);
         $html = str_replace(['href="blog.html"', 'href="index.html#'], ['href="/blog"', 'href="/#'], $html);
         $html = str_replace('</body>', '<script src="/site/cms-content.js?v=20261215-inclusions-start" defer></script></body>', $html);
 
