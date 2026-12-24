@@ -17,8 +17,9 @@
     <a href="{{ route('blog.index') }}" class="post-back">← Back to All Articles</a>
     <header class="post-header">
       <div class="post-meta">
+        @if($post->published_by)<span>Published by {{ $post->published_by }}</span><span>&#8226;</span>@endif
         <span>{{ $post->published_at?->format('F d, Y') }}</span>
-        <span>•</span>
+        <span>&#8226;</span>
         <span>{{ $post->category?->name ?: 'Northeast Travel Guide' }}</span>
       </div>
       <h1 class="post-title">{{ $post->title }}</h1>
@@ -41,6 +42,7 @@
     </div>
   </div>
 </main>
+@include('site.partials.footer')
 @include('site.partials.fabs')
 <script src="{{ asset('site/js/site.js') }}" defer></script>
 </body>

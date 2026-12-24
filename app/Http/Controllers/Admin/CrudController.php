@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
 class CrudController extends Controller
 {
     private const MAP = [
-        'blog' => ['label'=>'Blog Posts','model'=>Post::class,'fields'=>['title'=>'text','slug'=>'text','excerpt'=>'textarea','body'=>'richtext','featured_image_id'=>'media','status'=>'select:draft,published','published_at'=>'datetime-local','meta_title'=>'text','meta_description'=>'textarea']],
+        'blog' => ['label'=>'Blog Posts','model'=>Post::class,'fields'=>['title'=>'text','slug'=>'text','excerpt'=>'textarea','body'=>'richtext','featured_image_id'=>'media','published_by'=>'text','status'=>'select:draft,published','published_at'=>'datetime-local','meta_title'=>'text','meta_description'=>'textarea']],
         'media' => ['label'=>'Media Library','model'=>Media::class,'fields'=>['upload'=>'upload','title'=>'text','alt_text'=>'text','description'=>'textarea']],
         'fleet' => ['label'=>'Fleet Vehicles','model'=>FleetVehicle::class,'fields'=>['name'=>'text','badge'=>'text','image_id'=>'media','image_alt'=>'text','enquiry_label'=>'text','position'=>'number','is_active'=>'boolean']],
         'packages' => ['label'=>'Travel Packages','model'=>TravelPackage::class,'fields'=>['title'=>'text','description'=>'textarea','itinerary'=>'textarea','price'=>'text','image_id'=>'media','gallery_image_ids'=>'media-multiple','badge'=>'text','region'=>'text','duration'=>'text','group_size'=>'text','vehicle'=>'text','is_active'=>'boolean']],

@@ -1517,6 +1517,18 @@ p:not(.eyebrow):not(.lead) { color: var(--ink-soft); }
   line-height: 1.6;
   margin-bottom: 20px;
   flex-grow: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.blog-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.7em;
 }
 
 .blog-card__link {
