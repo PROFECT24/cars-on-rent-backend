@@ -6,9 +6,12 @@
         <a class="footer__social footer__social--facebook" href="https://www.facebook.com/p/Carsonrent24x7-61580021733751/" target="_blank" rel="noopener noreferrer" aria-label="Cars on Rent on Facebook" data-tip="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.6 1.7-1.6h1.8V3.8c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V10H8v3h2.6v8h2.9Z"/></svg></a>
         <a class="footer__social footer__social--instagram" href="https://www.instagram.com/carsonrentnortheast/" target="_blank" rel="noopener noreferrer" aria-label="Cars on Rent on Instagram" data-tip="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg></a>
       </div>
-    </div
+    </div>
     <nav class="footer__col"><h3>Quick Links</h3>@foreach($menu?->items ?? [] as $item)<a href="{{ $item->url }}">{{ $item->label }}</a>@endforeach</nav>
-    <div class="footer__col"><h3>Contact</h3><p>{{ $settings['address'] ?? '' }}</p><p class="footer__contact-line"><a href="tel:{{ preg_replace('/\D+/', '', $settings['phone'] ?? '') }}">{{ $settings['phone'] ?? '' }}</a></p><p class="footer__contact-line"><a href="mailto:{{ $settings['email'] ?? '' }}">{{ $settings['email'] ?? '' }}</a></p></div>
+    <div class="footer__col"><h3>Contact</h3><p>{{ $settings['address'] ?? '' }}</p>
+      <p class="footer__contact-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5c0-1 1-2 2-2h1.5c.6 0 1 .4 1.2 1l.8 2.5c.2.6 0 1.2-.5 1.5l-1 .7a11 11 0 0 0 5.3 5.3l.7-1c.3-.5.9-.7 1.5-.5l2.5.8c.6.2 1 .6 1 1.2V18c0 1.1-.9 2-2 2A15 15 0 0 1 4 5Z"/></svg><a href="tel:{{ preg_replace('/\D+/', '', $settings['phone'] ?? '') }}">{{ $settings['phone'] ?? '' }}</a></p>
+      <p class="footer__contact-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg><a href="mailto:{{ $settings['email'] ?? '' }}">{{ $settings['email'] ?? '' }}</a></p>
+    </div>
   </div>
-  <div class="container footer__bottom"><p>{{ $settings['copyright'] ?? '© '.now()->year.' Cars on Rent. All rights reserved.' }}</p></div>
+  <div class="container footer__bottom"><p>{{ $settings['copyright'] ?? '' }}</p></div>
 </footer>
