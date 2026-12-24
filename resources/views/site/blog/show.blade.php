@@ -16,6 +16,7 @@
   <div class="container post-container">
     <a href="{{ route('blog.index') }}" class="post-back">← Back to All Articles</a>
     <header class="post-header">
+      <h1 class="post-title">{{ $post->title }}</h1>
       <div class="post-meta">
         @if($post->authorImage)<img class="post-meta__avatar" src="{{ $post->authorImage->url() }}" alt="{{ $post->published_by ?: 'Blog author' }}">@endif
         @if($post->published_by)<span class="post-meta__author">{{ $post->published_by }}</span>@endif
@@ -23,7 +24,6 @@
         @if($post->published_at)<time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('M d, Y') }}</time>@endif
         @if($post->category)<span class="post-meta__dot" aria-hidden="true"></span><span class="post-meta__category">{{ $post->category->name }}</span>@endif
       </div>
-      <h1 class="post-title">{{ $post->title }}</h1>
       <p class="post-desc">{{ $post->excerpt }}</p>
     </header>
     @if($post->featuredImage)
