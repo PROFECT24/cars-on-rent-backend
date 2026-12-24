@@ -32,11 +32,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('/media/upload', [CrudController::class, 'uploadMedia'])->name('media.upload');
         Route::get('/{module}', [ModuleController::class, 'index'])->whereIn('module', ['pages','sections','blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','navigation','users'])->name('module.index');
-        Route::get('/{module}/create', [CrudController::class, 'create'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.create');
-        Route::post('/{module}', [CrudController::class, 'store'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.store');
-        Route::get('/{module}/{id}/edit', [CrudController::class, 'edit'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.edit');
-        Route::put('/{module}/{id}', [CrudController::class, 'update'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.update');
-        Route::delete('/{module}/{id}', [CrudController::class, 'destroy'])->whereIn('module', ['blog','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.destroy');
+        Route::get('/{module}/create', [CrudController::class, 'create'])->whereIn('module', ['blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.create');
+        Route::post('/{module}', [CrudController::class, 'store'])->whereIn('module', ['blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.store');
+        Route::get('/{module}/{id}/edit', [CrudController::class, 'edit'])->whereIn('module', ['blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.edit');
+        Route::put('/{module}/{id}', [CrudController::class, 'update'])->whereIn('module', ['blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.update');
+        Route::delete('/{module}/{id}', [CrudController::class, 'destroy'])->whereIn('module', ['blog','categories','media','fleet','packages','destinations','services','gallery','banners','testimonials','users'])->name('crud.destroy');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
 });

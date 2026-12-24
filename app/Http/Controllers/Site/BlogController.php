@@ -23,7 +23,7 @@ class BlogController extends Controller
     public function show(string $slug)
     {
         $data = [
-            'post' => Post::query()->with(['featuredImage', 'category', 'tags', 'author'])->where('slug', $slug)->where('status', 'published')->firstOrFail(),
+            'post' => Post::query()->with(['featuredImage', 'authorImage', 'category'])->where('slug', $slug)->where('status', 'published')->firstOrFail(),
             'menu' => NavigationMenu::query()->with('items.children')->where('location', 'header')->first(),
             'settings' => WebsiteSetting::query()->pluck('value', 'key')->all(),
         ];

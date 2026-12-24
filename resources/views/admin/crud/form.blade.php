@@ -5,7 +5,7 @@
 
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
     <div>
-      <h1 style="margin:0">{{ $editing ? 'Edit' : 'Add' }} {{ rtrim($definition['label'], 's') }}</h1>
+      <h1 style="margin:0">{{ $editing ? 'Edit' : 'Add' }} {{ $module === 'categories' ? 'Category' : rtrim($definition['label'], 's') }}</h1>
       <p style="color:#6b8086">Changes are saved to the CMS database.</p>
     </div>
     <a class="btn btn--soft" href="{{ route('admin.module.index', $module) }}">← Back</a>
@@ -166,6 +166,15 @@
               </div>
             </div>
             <small style="display:block;color:#6b8086;margin-top:6px">Select extra package photos from your media library. The main package image is included automatically.</small>
+
+          @elseif($type === 'category')
+            @php $selectedCategory = (string) old($field, $record->{$field} ?? ''); @endphp
+            <select id="{{ $field }}" name="{{ $field }}">
+              <option value="">No category</option>
+              @foreach($categories as $category)
+                <option value="{{ $category->id }}" @selected($selectedCategory === (string) $category->id)>{{ $category->name }}</option>
+              @endforeach
+            </select>
 
           @elseif(str_starts_with($type, 'select:'))
             @php $selectedOption = (string) old($field, $record->{$field} ?? ($field === 'rating' ? '5' : '')); @endphp

@@ -24,7 +24,7 @@ class ModuleController extends Controller
         'pages' => ['label' => 'Website Pages', 'model' => Page::class, 'columns' => ['title', 'slug', 'template', 'status']],
         'sections' => ['label' => 'Section Management', 'model' => Page::class, 'columns' => ['title', 'slug', 'status']],
         'blog' => ['label' => 'Blog Management', 'model' => Post::class, 'columns' => ['title', 'slug', 'status', 'published_at']],
-        'categories' => ['label' => 'Categories', 'model' => Category::class, 'columns' => ['name', 'slug']],
+        'categories' => ['label' => 'Categories', 'model' => Category::class, 'columns' => ['name']],
         'media' => ['label' => 'Media Library', 'model' => Media::class, 'columns' => ['original_name', 'mime_type', 'size', 'alt_text']],
         'fleet' => ['label' => 'Fleet Management', 'model' => FleetVehicle::class, 'columns' => ['name', 'badge', 'position', 'is_active']],
         'packages' => ['label' => 'Travel Packages', 'model' => TravelPackage::class, 'columns' => ['title', 'price', 'is_active']],

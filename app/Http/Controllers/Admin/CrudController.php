@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use App\Models\Category;
 use App\Models\Destination;
 use App\Models\FleetVehicle;
 use App\Models\GalleryImage;
@@ -22,7 +23,8 @@ use Illuminate\Support\Str;
 class CrudController extends Controller
 {
     private const MAP = [
-        'blog' => ['label'=>'Blog Posts','model'=>Post::class,'fields'=>['title'=>'text','slug'=>'text','excerpt'=>'textarea','body'=>'richtext','featured_image_id'=>'media','published_by'=>'text','status'=>'select:draft,published','published_at'=>'datetime-local','meta_title'=>'text','meta_description'=>'textarea']],
+        'blog' => ['label'=>'Blog Posts','model'=>Post::class,'fields'=>['title'=>'text','slug'=>'text','excerpt'=>'textarea','body'=>'richtext','category_id'=>'category','featured_image_id'=>'media','published_by'=>'text','author_image_id'=>'media','status'=>'select:draft,published','published_at'=>'datetime-local','meta_title'=>'text','meta_description'=>'textarea']],
+        'categories' => ['label'=>'Categories','model'=>Category::class,'fields'=>['name'=>'text']],
         'media' => ['label'=>'Media Library','model'=>Media::class,'fields'=>['upload'=>'upload','title'=>'text','alt_text'=>'text','description'=>'textarea']],
         'fleet' => ['label'=>'Fleet Vehicles','model'=>FleetVehicle::class,'fields'=>['name'=>'text','badge'=>'text','image_id'=>'media','image_alt'=>'text','enquiry_label'=>'text','position'=>'number','is_active'=>'boolean']],
         'packages' => ['label'=>'Travel Packages','model'=>TravelPackage::class,'fields'=>['title'=>'text','description'=>'textarea','itinerary'=>'textarea','price'=>'text','image_id'=>'media','gallery_image_ids'=>'media-multiple','badge'=>'text','region'=>'text','duration'=>'text','group_size'=>'text','vehicle'=>'text','is_active'=>'boolean']],
@@ -92,7 +94,7 @@ class CrudController extends Controller
     private function payload(Request $request, string $module, ?int $id = null): array
     {
         [$definition, $model] = $this->definition($request, $module);
-        return ['module'=>$module, 'definition'=>$definition, 'record'=>$id ? $model::findOrFail($id) : new $model, 'media'=>Media::query()->latest()->limit(300)->get()];
+        return ['module'=>$module, 'definition'=>$definition, 'record'=>$id ? $model::findOrFail($id) : new $model, 'media'=>Media::query()->latest()->limit(300)->get(), 'categories'=>$module === 'blog' ? Category::query()->orderBy('name')->get() : collect()];
     }
 
     private function definition(Request $request, string $module): array
@@ -112,12 +114,15 @@ class CrudController extends Controller
                 $module === 'packages' && $field === 'gallery_image_ids' => ['nullable', 'array'],
                 $module === 'packages' && $field === 'gallery_image_ids.*' => ['integer', 'exists:media,id'],
                 $module === 'packages' && $field === 'itinerary' => ['nullable', 'string', 'max:10000'],
+                $module === 'categories' && $field === 'slug' => ['nullable','string','max:255','unique:categories,slug'.($updating ? ','.$record->id : '')],
+                $module === 'categories' && $field === 'name' => ['required','string','max:255','unique:categories,name'.($updating ? ','.$record->id : '')],
                 $type === 'upload' => [$updating ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 $type === 'email' => ['required','email','max:255', 'unique:users,email'.($updating ? ','.$record->id : '')],
                 $type === 'password' => [$updating ? 'nullable' : 'required', 'string','min:12'],
                 $type === 'number' => ['nullable','integer','min:0'],
                 $type === 'boolean' => ['nullable','boolean'],
                 $type === 'datetime-local' => ['nullable','date'],
+                $module === 'blog' && $field === 'category_id' => ['nullable','integer','exists:categories,id'],
                 str_starts_with($type, 'select:') => ['required','string','in:'.substr($type, 7)],
                 $module === 'blog' && $field === 'body' => ['nullable','string'],
                 $type === 'media' => ['nullable','integer','exists:media,id'],
@@ -135,7 +140,8 @@ class CrudController extends Controller
             unset($data['gallery_image_ids']);
             $data['itinerary'] = $this->parseItinerary($data['itinerary'] ?? '');
         }
-        if (in_array($module, ['blog'], true)) { $data['slug'] = Str::slug($data['slug'] ?: $data['title']); if (($data['status'] ?? '') === 'published' && empty($data['published_at'])) $data['published_at'] = now(); }
+        if ($module === 'blog') { $data['slug'] = Str::slug($data['slug'] ?: $data['title']); if (($data['status'] ?? '') === 'published' && empty($data['published_at'])) $data['published_at'] = now(); }
+        if ($module === 'categories') $data['slug'] = Str::slug(($data['slug'] ?? '') ?: $data['name']);
         if ($module === 'users') { if (empty($data['password'])) unset($data['password']); else $data['password'] = Hash::make($data['password']); }
         return $data;
     }

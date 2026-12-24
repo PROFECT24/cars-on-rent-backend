@@ -1620,13 +1620,29 @@ p:not(.eyebrow):not(.lead) { color: var(--ink-soft); }
 .post-meta {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--aqua-dark);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   margin-bottom: 12px;
+}
+
+.post-meta__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 30px;
+}
+
+.post-meta__author { color: var(--ink); }
+
+.post-meta__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex: 0 0 6px;
 }
 
 .post-title {

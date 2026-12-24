@@ -17,10 +17,11 @@
     <a href="{{ route('blog.index') }}" class="post-back">← Back to All Articles</a>
     <header class="post-header">
       <div class="post-meta">
-        @if($post->published_by)<span>Published by {{ $post->published_by }}</span><span>&#8226;</span>@endif
-        <span>{{ $post->published_at?->format('F d, Y') }}</span>
-        <span>&#8226;</span>
-        <span>{{ $post->category?->name ?: 'Northeast Travel Guide' }}</span>
+        @if($post->authorImage)<img class="post-meta__avatar" src="{{ $post->authorImage->url() }}" alt="{{ $post->published_by ?: 'Blog author' }}">@endif
+        @if($post->published_by)<span class="post-meta__author">{{ $post->published_by }}</span>@endif
+        @if($post->published_by && $post->published_at)<span class="post-meta__dot" aria-hidden="true"></span>@endif
+        @if($post->published_at)<time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->format('M d, Y') }}</time>@endif
+        @if($post->category)<span class="post-meta__dot" aria-hidden="true"></span><span class="post-meta__category">{{ $post->category->name }}</span>@endif
       </div>
       <h1 class="post-title">{{ $post->title }}</h1>
       <p class="post-desc">{{ $post->excerpt }}</p>

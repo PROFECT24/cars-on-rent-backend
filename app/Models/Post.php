@@ -11,7 +11,7 @@ class Post extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['author_id', 'published_by', 'category_id', 'title', 'slug', 'legacy_id', 'excerpt', 'body', 'featured_image_id', 'status', 'published_at', 'meta_title', 'meta_description', 'canonical_url', 'og_title', 'og_description', 'og_image_id'];
+    protected $fillable = ['author_id', 'published_by', 'author_image_id', 'category_id', 'title', 'slug', 'legacy_id', 'excerpt', 'body', 'featured_image_id', 'status', 'published_at', 'meta_title', 'meta_description', 'canonical_url', 'og_title', 'og_description', 'og_image_id'];
 
     protected function casts(): array
     {
@@ -36,5 +36,10 @@ class Post extends Model
     public function featuredImage(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'featured_image_id');
+    }
+
+    public function authorImage(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'author_image_id');
     }
 }
