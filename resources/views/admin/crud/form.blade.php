@@ -30,14 +30,17 @@
 
           @if($type === 'textarea')
             @php
-              $textareaValue = old($field, $record->{$field} ?? '');
+              $textareaValue = old($field, $module === 'fleet' && $field === 'features' ? $record->features->pluck('text')->implode("\n") : ($record->{$field} ?? ''));
               $textareaValue = is_array($textareaValue) ? implode("\n\n", $textareaValue) : $textareaValue;
             @endphp
-            <textarea id="{{ $field }}" name="{{ $field }}"
+            <textarea id="{{ $field }}" name="{{ $field }}" @required(in_array($field, ['name','title','body','description','price'] ) && in_array($module, ['blog','categories','fleet','packages','destinations','services','testimonials']))
                       @if($module === 'packages' && $field === 'itinerary') rows="18" class="package-itinerary-textarea" @endif>{{ $textareaValue }}</textarea>
+            @if($module === 'fleet' && $field === 'features')
+              <small style="display:block;color:#6b8086;margin-top:6px">Enter one feature per line. These appear in the fleet card on the website.</small>
+            @endif
 
           @elseif($type === 'richtext')
-            <textarea class="ckeditor-richtext" id="{{ $field }}" name="{{ $field }}">{{ old($field, $record->{$field} ?? '') }}</textarea>
+            <textarea class="ckeditor-richtext" id="{{ $field }}" name="{{ $field }}" @required($module === 'blog' && $field === 'body')>{{ old($field, $record->{$field} ?? '') }}</textarea>
 
           @elseif($type === 'boolean')
             <label class="toggle-wrap" for="{{ $field }}">
@@ -178,7 +181,7 @@
 
           @elseif(str_starts_with($type, 'select:'))
             @php $selectedOption = (string) old($field, $record->{$field} ?? ($field === 'rating' ? '5' : '')); @endphp
-            <select id="{{ $field }}" name="{{ $field }}">
+            <select id="{{ $field }}" name="{{ $field }}" @required(in_array($module, ['services','users']) && in_array($field, ['icon','role']))>
               @foreach(explode(',', substr($type, 7)) as $option)
                 <option value="{{ $option }}" @selected($selectedOption === (string) $option)>{{ $field === 'rating' ? $option.' star'.($option === '1' ? '' : 's') : ucfirst($option) }}</option>
               @endforeach
@@ -191,7 +194,7 @@
             @endif
 
           @else
-            <input id="{{ $field }}" type="{{ $type }}" name="{{ $field }}"
+            <input id="{{ $field }}" type="{{ $type }}" name="{{ $field }}" @required(in_array($field, ['name','title','price']) && in_array($module, ['blog','categories','fleet','packages','services','testimonials']) || $module === 'users' && $field === 'email' || $module === 'users' && $field === 'password' && ! $editing)
                    value="{{ old($field, $type === 'password' ? '' : ($record->{$field} ?? '')) }}">
           @endif
 

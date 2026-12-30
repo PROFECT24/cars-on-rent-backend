@@ -25,10 +25,10 @@ class HomeController extends Controller
                 'sections' => $page->sections->keyBy('type'),
                 'settings' => WebsiteSetting::query()->pluck('value', 'key')->all(),
                 'menu' => NavigationMenu::query()->with('items.children')->where('location', 'header')->first(),
-                'fleet' => FleetVehicle::query()->with('features', 'image')->where('is_active', true)->orderBy('position')->get(),
-                'destinations' => Destination::query()->with('image')->where('is_active', true)->orderBy('position')->get(),
+                'fleet' => FleetVehicle::query()->with('features', 'image')->where('is_active', true)->latest()->get(),
+                'destinations' => Destination::query()->with('image')->where('is_active', true)->latest()->get(),
                 'services' => Service::query()->where('is_active', true)->orderBy('position')->get(),
-                'gallery' => GalleryImage::query()->with('media')->where('is_active', true)->orderBy('position')->get(),
+                'gallery' => GalleryImage::query()->with('media')->where('is_active', true)->latest()->get(),
                 'testimonials' => Testimonial::with('image')->where('is_active', true)->latest()->orderByDesc('id')->get(),
             ];
         });
