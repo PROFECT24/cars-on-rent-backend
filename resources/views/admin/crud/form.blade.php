@@ -244,17 +244,59 @@
     <script src="{{ asset('ckeditor5/ckeditor.js') }}?v=44.3.0"></script>
     <script>
     if (window.ClassicEditor) {
+      function BlogImageUploadAdapter(loader) {
+        this.loader = loader;
+        this.controller = null;
+      }
+      BlogImageUploadAdapter.prototype.upload = function () {
+        var self = this;
+        return this.loader.file.then(function (file) {
+          var formData = new FormData();
+          formData.append('upload', file);
+          self.controller = new AbortController();
+
+          return fetch(@json(route('admin.media.upload')), {
+            method: 'POST',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Accept': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: formData,
+            signal: self.controller.signal
+          }).then(function (response) {
+            return response.json().then(function (data) {
+              if (!response.ok) {
+                throw new Error(data.message || 'The image could not be uploaded.');
+              }
+              return { default: data.url };
+            });
+          });
+        });
+      };
+      BlogImageUploadAdapter.prototype.abort = function () {
+        if (this.controller) this.controller.abort();
+      };
+
       document.querySelectorAll('.ckeditor-richtext').forEach(function (textarea) {
         ClassicEditor.create(textarea, {
           licenseKey: 'GPL',
+          extraPlugins: [function (editor) {
+            editor.plugins.get('FileRepository').createUploadAdapter = function (loader) {
+              return new BlogImageUploadAdapter(loader);
+            };
+          }],
           toolbar: {
             items: [
               'heading', '|',
               'bold', 'italic', 'underline', 'strikethrough', '|',
               'bulletedList', 'numberedList', 'blockQuote', '|',
-              'alignment', 'link', '|',
+              'alignment', 'link', 'uploadImage', '|',
               'insertTable', 'undo', 'redo'
             ]
+          },
+          image: {
+            toolbar: ['imageStyle:inline', 'imageStyle:block', 'imageStyle:side', '|', 'toggleImageCaption', 'imageTextAlternative']
           }
         }).catch(function (error) {
           console.error('CKEditor 5 failed to initialize:', error);
